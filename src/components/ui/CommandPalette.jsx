@@ -4,6 +4,7 @@ import { Home, FolderGit2, Layers, Briefcase, User, Mail, FileText, Github, Link
 import { sfx } from '../../utils/sfx';
 import resumeFile from '../../assets/resume.pdf';
 import { withViewTransition } from '../../utils/viewTransition';
+import { THEME_TOGGLE } from '../../utils/features';
 import { modKeyLabel } from '../../utils/platform';
 import { useSystem } from '../../hooks/useSystem';
 
@@ -103,12 +104,12 @@ const CommandPalette = () => {
     action: () => sfx.toggle(),
   });
 
-  commands.push({
+  if (THEME_TOGGLE) commands.push({
     id: 'theme', label: isLight ? 'Cyberpunk theme' : 'Light theme',
     hint: isLight ? 'back to neon' : 'clean and minimal', Icon: isLight ? Moon : Sun, keys: 'T',
     keywords: 'theme mode light dark cyberpunk minimal plain day night switch toggle',
     // after the palette closes, so its exit animation isn't caught in the theme crossfade
-    action: () => setTimeout(toggleTheme, 200),
+    action: () => setTimeout(() => toggleTheme(), 200), // from the centre of the screen
   });
 
   // the swarm rebuild needs the landing page on a desktop-sized screen without reduced motion

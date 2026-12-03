@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { sfx } from '../utils/sfx';
+import { THEME_TOGGLE } from '../utils/features';
 
 const SystemContext = createContext();
 
@@ -10,12 +11,20 @@ const SystemContext = createContext();
 const THEME_KEY = 'theme';
 const THEME_COLORS = { cyber: '#000000', light: '#fafaf9' };
 const readTheme = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'cyber');
+// While the toggle is hidden, nobody should get stuck in a light theme saved earlier: go back to cyberpunk.
+if (!THEME_TOGGLE && readTheme() === 'light') {
+  document.documentElement.dataset.theme = 'cyber';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS.cyber);
+  try { localStorage.removeItem(THEME_KEY); } catch { /* storage blocked */ }
+}
+// The transition engine (GSAP Physics2D, d3-delaunay, modern-screenshot) loads only when first needed.
+const loadThemeFx = () => import('../utils/themeTransition');
 
 export const SystemProvider = ({ children }) => {
   const [matrixMode, setMatrixMode] = useState(false);
   const [theme, setThemeState] = useState(readTheme);
 
-  // One place that changes the theme (Part 2's transitions will wrap this).
+  // One place that changes the theme; the transitions below wrap it.
   const setTheme = useCallback((next) => {
     const value = next === 'light' ? 'light' : 'cyber';
     document.documentElement.dataset.theme = value;
@@ -24,12 +33,11 @@ export const SystemProvider = ({ children }) => {
     if (value === 'light') setMatrixMode(false); // matrix mode is a cyberpunk-only effect
     setThemeState(value);
   }, []);
-  // The toggle: a calm crossfade through the View Transitions API (see html[data-vt="theme"] in index.css).
-  // flushSync makes React render the new theme inside the transition's snapshot callback.
-  const toggleTheme = useCallback(() => {
-    const next = readTheme() === 'light' ? 'cyber' : 'light';
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!document.startViewTransition || reduced) { setTheme(next); return; }
+
+  // Reduced motion (or no shatter engine): a calm crossfade through the View Transitions API
+  // (see html[data-vt="theme"] in index.css). flushSync renders the new theme inside the snapshot callback.
+  const crossfadeTo = useCallback((next) => {
+    if (!document.startViewTransition) { setTheme(next); return; }
     const root = document.documentElement;
     root.dataset.vt = 'theme';
     const transition = document.startViewTransition(() => flushSync(() => setTheme(next)));
@@ -37,6 +45,36 @@ export const SystemProvider = ({ children }) => {
     transition.ready.catch(() => {}); // rejects when the browser skips it (e.g. hidden tab); the theme still changes
     transition.finished.then(clear, clear);
   }, [setTheme]);
+
+  // The toggle. `origin` is where it was triggered ({ x, y }): the glass breaks from there, both ways
+  // (utils/themeTransition.js). The colour overlay's hue is baked into the cyberpunk screenshot.
+  const busy = useRef(false);
+  const matrixRef = useRef(matrixMode);
+  useEffect(() => { matrixRef.current = matrixMode; }, [matrixMode]);
+  const toggleTheme = useCallback(async (origin) => {
+    if (busy.current) return; // one transition at a time; extra clicks are ignored
+    const next = readTheme() === 'light' ? 'cyber' : 'light';
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { crossfadeTo(next); return; }
+    busy.current = true;
+    const x = origin?.x ?? window.innerWidth / 2;
+    const y = origin?.y ?? window.innerHeight / 2;
+    const apply = () => flushSync(() => setTheme(next));
+    try {
+      const fx = await loadThemeFx();
+      await fx.shatter({ x, y, apply, hue: next === 'light' ? (matrixRef.current ? 280 : 90) : 0 });
+    } catch (err) {
+      console.error('theme transition failed', err);
+      if (readTheme() !== next) setTheme(next);
+    } finally {
+      busy.current = false;
+    }
+  }, [setTheme, crossfadeTo]);
+
+  // Hovering the toggle starts the screenshot of the current page, so it's ready by the click.
+  const prewarmTheme = useCallback(() => {
+    if (busy.current) return;
+    loadThemeFx().then((fx) => fx.prewarm()).catch(() => {});
+  }, []);
 
   // Audio: see utils/sfx.js (loads after the first click/key, respects the mute toggle)
   const [muted, setMuted] = useState(sfx.muted);
@@ -68,7 +106,7 @@ export const SystemProvider = ({ children }) => {
   }, []);
 
   return (
-    <SystemContext.Provider value={{ matrixMode, setMatrixMode, playHover, playClick, muted, toggleSound, theme, setTheme, toggleTheme, isLight: theme === 'light' }}>
+    <SystemContext.Provider value={{ matrixMode, setMatrixMode, playHover, playClick, muted, toggleSound, theme, setTheme, toggleTheme, prewarmTheme, isLight: theme === 'light' }}>
       {children}
     </SystemContext.Provider>
   );

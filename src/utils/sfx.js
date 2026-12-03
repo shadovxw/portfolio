@@ -66,6 +66,45 @@ export const sfx = {
     src.connect(gain).connect(ctx.destination);
     src.start();
   },
+  // Synthesized one-shot for the theme transition (no file): 'shatter'.
+  synth(kind) {
+    if (muted || !ctx) return;
+    if (ctx.state === 'suspended') ctx.resume();
+    const t0 = ctx.currentTime;
+    const out = ctx.createGain();
+    out.gain.value = 0.32;
+    out.connect(ctx.destination);
+    const ping = (freq, at, dur, vol, type = 'sine', sweepTo) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t0 + at);
+      if (sweepTo) o.frequency.exponentialRampToValueAtTime(sweepTo, t0 + at + dur * 0.6);
+      g.gain.setValueAtTime(0.0001, t0 + at);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + at + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + dur);
+      o.connect(g).connect(out);
+      o.start(t0 + at);
+      o.stop(t0 + at + dur + 0.02);
+    };
+    if (kind === 'shatter') {
+      // a burst of bright noise (the break) plus scattered high pings (falling shards)
+      const len = Math.floor(ctx.sampleRate * 0.5);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+      const band = ctx.createBiquadFilter();
+      band.type = 'highpass';
+      band.frequency.value = 2400;
+      const g = ctx.createGain();
+      g.gain.value = 0.9;
+      noise.connect(band).connect(g).connect(out);
+      noise.start(t0);
+      for (let i = 0; i < 9; i++) ping(2600 + Math.random() * 4200, 0.03 + Math.random() * 0.5, 0.18, 0.12, 'triangle');
+    }
+  },
   get muted() { return muted; },
   setMuted(value) {
     muted = value;
