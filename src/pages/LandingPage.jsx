@@ -15,9 +15,11 @@ import StackPage from '../components/sections/StackPage';
 import StoryRail from '../components/story/StoryRail';
 import StageBridge from '../components/story/StageBridge';
 import { sfx } from '../utils/sfx';
+import { useSystem } from '../hooks/useSystem';
 
 const LandingPage = () => {
   const { enableIntro } = useOutletContext();
+  const { isLight } = useSystem(); // light theme: no grain, glitch, spotlight or glows in the hero
   const [showLandingContent, setShowLandingContent] = useState(!enableIntro);
   const [introFinished, setIntroFinished] = useState(!enableIntro);
   const location = useLocation();
@@ -84,14 +86,14 @@ const LandingPage = () => {
 
   // Short RGB-split glitch on the portrait: every 6-8s while idle, and when the cursor crosses the face.
   const triggerGlitch = useCallback(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (isLight || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     setGlitch(true);
     clearTimeout(glitchTimer.current);
     glitchTimer.current = setTimeout(() => setGlitch(false), 200);
-  }, []);
+  }, [isLight]);
 
   useEffect(() => {
-    if (!showLandingContent) return;
+    if (!showLandingContent || isLight) return;
     let id;
     const schedule = () => {
       id = setTimeout(() => {
@@ -104,7 +106,7 @@ const LandingPage = () => {
       clearTimeout(id);
       clearTimeout(glitchTimer.current);
     };
-  }, [showLandingContent, triggerGlitch]);
+  }, [showLandingContent, triggerGlitch, isLight]);
 
   // Face zone (desktop): tracked from the pointer position, so no element sits over the hero text.
   useEffect(() => {
@@ -117,7 +119,7 @@ const LandingPage = () => {
       const fx = (e.clientX - r.left) / r.width;
       const fy = (e.clientY - r.top) / r.height;
       const inside = fx > 0.48 && fx < 0.76 && fy > 0.14 && fy < 0.66;
-      if (inside && !inFace && Date.now() - lastFaceGlitch.current > 2500) {
+      if (inside && !inFace && !isLight && Date.now() - lastFaceGlitch.current > 2500) {
         lastFaceGlitch.current = Date.now();
         triggerGlitch();
         sfx.play('glitch'); // only the cursor-triggered glitch makes noise, never the idle one
@@ -126,7 +128,7 @@ const LandingPage = () => {
     };
     el.addEventListener('pointermove', onMove);
     return () => el.removeEventListener('pointermove', onMove);
-  }, [triggerGlitch]);
+  }, [triggerGlitch, isLight]);
 
   const spotMask = 'radial-gradient(circle 240px at var(--mx) var(--my), #000 0%, transparent 100%)';
 
@@ -160,9 +162,9 @@ const LandingPage = () => {
   }, [enableIntro]);
 
   return (
-    <div className="relative w-full bg-black text-white font-sans overflow-x-hidden">
+    <div className="relative w-full bg-void text-fg font-sans overflow-x-hidden">
 
-      <div className="bg-noise"></div>
+      {!isLight && <div className="bg-noise"></div>}
 
       <TopNav show={showLandingContent} />
       <StoryRail show={showLandingContent} />
@@ -194,55 +196,61 @@ const LandingPage = () => {
               alt="Background"
               fetchPriority="high"
               decoding="async"
-              className="w-full h-full object-cover object-center filter grayscale contrast-125 brightness-75" // Increased darkness slightly
+              className="w-full h-full object-cover object-center filter grayscale contrast-125 brightness-75 light:contrast-100 light:brightness-110" // Increased darkness slightly
             />
             {/* Spotlight: the same painting, brighter, revealed only under the cursor */}
-            <img
-              src={heroImage}
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center filter grayscale contrast-150 brightness-[1.8] transition-opacity duration-500"
-              style={{ opacity: 'var(--spot)', WebkitMaskImage: spotMask, maskImage: spotMask }}
-            />
+            {!isLight && (
+              <img
+                src={heroImage}
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center filter grayscale contrast-150 brightness-[1.8] transition-opacity duration-500"
+                style={{ opacity: 'var(--spot)', WebkitMaskImage: spotMask, maskImage: spotMask }}
+              />
+            )}
           </div>
           {glitch && <div className="hero-glitch-band" />}
         </div>
 
         {/* Soft glow that rides with the spotlight */}
-        <div
-          className="pointer-events-none absolute inset-0 z-10 mix-blend-screen transition-opacity duration-500"
-          style={{
-            opacity: 'var(--spot)',
-            background: 'radial-gradient(circle 340px at var(--mx) var(--my), rgba(34,211,238,0.22), transparent 70%)',
-          }}
-        />
+        {!isLight && (
+          <div
+            className="pointer-events-none absolute inset-0 z-10 mix-blend-screen transition-opacity duration-500"
+            style={{
+              opacity: 'var(--spot)',
+              background: 'radial-gradient(circle 340px at var(--mx) var(--my), rgba(34,211,238,0.22), transparent 70%)',
+            }}
+          />
+        )}
 
         {/* Gradient Overlay: Darker on the LEFT to make text readable */}
-        <div className={`absolute inset-0 z-10 bg-gradient-to-r from-black via-black/65 to-transparent transition-opacity duration-2000 ${showLandingContent ? 'opacity-100' : 'opacity-0'}`} />
-        <div className="absolute inset-x-0 bottom-0 h-1/2 z-10 bg-gradient-to-t from-black/80 to-transparent pointer-events-none" />
+        <div className={`absolute inset-0 z-10 bg-gradient-to-r from-void via-void/65 to-transparent transition-opacity duration-2000 ${showLandingContent ? 'opacity-100' : 'opacity-0'}`} />
+        <div className="absolute inset-x-0 bottom-0 h-1/2 z-10 bg-gradient-to-t from-void/80 to-transparent pointer-events-none" />
         {/* Glow in the dead area under the CTAs (cyan source: the site's hue overlay shifts it to purple) */}
-        <div
-          className="absolute inset-0 z-10 pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse 60% 55% at 0% 100%, rgb(8 145 178 / 0.32), transparent 100%)' }}
-        />
+        {!isLight && (
+          <div
+            className="absolute inset-0 z-10 pointer-events-none"
+            style={{ background: 'radial-gradient(ellipse 60% 55% at 0% 100%, rgb(8 145 178 / 0.32), transparent 100%)' }}
+          />
+        )}
 
         {/* Fade into the marquee below so the hero doesn't end on a hard edge */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[180px] bg-gradient-to-b from-transparent to-[#0b0a0d]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[180px] bg-gradient-to-b from-transparent to-page" />
 
         {/* Scroll cue: tells a first-time visitor the page continues, and how (the rail on the right shows the stages) */}
         <div className={`pointer-events-none absolute bottom-8 left-1/2 z-20 hidden -translate-x-1/2 flex-col items-center gap-3 md:flex transition-opacity duration-1000 delay-[1400ms] ${showLandingContent ? 'opacity-100' : 'opacity-0'}`}>
-          <span className="relative flex h-9 w-[22px] justify-center rounded-full border border-white/25">
+          <span className="relative flex h-9 w-[22px] justify-center rounded-full border border-fg/25">
             <span className="scroll-cue-wheel mt-2 h-2 w-[2px] rounded-full bg-cyan-400" />
           </span>
-          <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/45">
-            scroll to boot the rest <span className="text-white/25">· 5 stages</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-fg/45">
+            scroll to boot the rest <span className="text-fg/25">· 5 stages</span>
           </span>
         </div>
 
         {/* Intro Overlay Text (z-40) */}
         {enableIntro && (
           <div className={`absolute inset-0 z-40 flex items-center justify-center transition-all duration-1000 ${introFinished ? 'opacity-0 blur-lg scale-110 pointer-events-none' : 'opacity-100 blur-0 scale-100'}`}>
-            <h1 className="text-4xl md:text-7xl font-mono font-bold tracking-tighter text-white">
+            <h1 className="text-4xl md:text-7xl font-mono font-bold tracking-tighter text-fg">
               <HyperText text="vrishank.warrier" triggerOnLoad={true} className="inline-block" />
             </h1>
           </div>
@@ -263,12 +271,12 @@ const LandingPage = () => {
               <HyperText text="Vrishank" className="inline-block" />{' '}
               <br className="lg:hidden" />
               <HyperText text="Warrier" className="inline-block" />
-              <span className="text-cyan-400 animate-pulse drop-shadow-[0_0_10px_currentColor]">.</span>
+              <span className="text-cyan-400 animate-pulse drop-shadow-[0_0_10px_currentColor] light:animate-none light:drop-shadow-none">.</span>
             </h1>
 
             {/* Rotating tagline (fixed height so the scramble never shifts the layout) */}
             <div className="relative h-[3.75rem] md:h-[3rem] lg:h-[3.5rem] mb-6 flex justify-start w-full">
-              <h2 className="text-lg md:text-xl lg:text-3xl font-medium leading-relaxed text-white">
+              <h2 className="text-lg md:text-xl lg:text-3xl font-medium leading-relaxed text-fg">
                 <FlickeringHeadline
                   phrases={HERO_PHRASES}
                   className="block glitch-text"
@@ -280,7 +288,7 @@ const LandingPage = () => {
             <div className={`flex flex-wrap items-center gap-3 transition-all duration-1000 delay-[900ms] ${showLandingContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
               <a
                 href="#projects"
-                className="inline-flex h-11 items-center px-8 rounded-full bg-white text-black font-mono text-[13px] font-bold uppercase tracking-[0.2em] transition-colors hover:bg-cyan-400"
+                className="inline-flex h-11 items-center px-8 rounded-full bg-fg text-void font-mono text-[13px] font-bold uppercase tracking-[0.2em] transition-colors hover:bg-cyan-400"
               >
                 View projects
               </a>
@@ -289,7 +297,7 @@ const LandingPage = () => {
                   href={resumeFile}
                   download="Vrishank_Warrier_Resume.pdf"
                   aria-describedby="resume-tip"
-                  className="inline-flex h-11 items-center px-8 rounded-full border border-white/30 text-white font-mono text-[13px] font-bold uppercase tracking-[0.2em] transition-colors hover:border-cyan-400 hover:text-cyan-400"
+                  className="inline-flex h-11 items-center px-8 rounded-full border border-fg/30 text-fg font-mono text-[13px] font-bold uppercase tracking-[0.2em] transition-colors hover:border-cyan-400 hover:text-cyan-400"
                 >
                   Resume
                 </a>
@@ -297,7 +305,7 @@ const LandingPage = () => {
                 <span
                   id="resume-tip"
                   role="tooltip"
-                  className="pointer-events-none absolute bottom-full left-1/2 mb-3 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md border border-cyan-500/30 bg-[#0b0a0d]/95 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-200 opacity-0 shadow-lg shadow-black/50 transition-all duration-200 group-hover/resume:translate-y-0 group-hover/resume:opacity-100 group-focus-within/resume:translate-y-0 group-focus-within/resume:opacity-100"
+                  className="pointer-events-none absolute bottom-full left-1/2 mb-3 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md border border-cyan-500/30 bg-page/95 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-200 opacity-0 shadow-lg shadow-void/50 transition-all duration-200 group-hover/resume:translate-y-0 group-hover/resume:opacity-100 group-focus-within/resume:translate-y-0 group-focus-within/resume:opacity-100"
                 >
                   Click to download resume
                 </span>

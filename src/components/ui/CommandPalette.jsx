@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Home, FolderGit2, Layers, Briefcase, User, Mail, FileText, Github, Linkedin, Copy, Archive, Send, Check, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { Home, FolderGit2, Layers, Briefcase, User, Mail, FileText, Github, Linkedin, Copy, Archive, Send, Check, Sparkles, Volume2, VolumeX, Sun, Moon } from 'lucide-react';
 import { sfx } from '../../utils/sfx';
 import resumeFile from '../../assets/resume.pdf';
 import { withViewTransition } from '../../utils/viewTransition';
 import { modKeyLabel } from '../../utils/platform';
+import { useSystem } from '../../hooks/useSystem';
 
 const EMAIL = 'vrishank.w02@gmail.com';
 
@@ -17,6 +18,7 @@ const CommandPalette = () => {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [copied, setCopied] = useState(false);
   const navigate = useNavigate();
+  const { isLight, toggleTheme } = useSystem();
   const location = useLocation();
   const lastFocus = useRef(null); // what had focus before opening, so Esc can hand it back
   const listRef = useRef(null);
@@ -101,8 +103,17 @@ const CommandPalette = () => {
     action: () => sfx.toggle(),
   });
 
+  commands.push({
+    id: 'theme', label: isLight ? 'Cyberpunk theme' : 'Light theme',
+    hint: isLight ? 'back to neon' : 'clean and minimal', Icon: isLight ? Moon : Sun, keys: 'T',
+    keywords: 'theme mode light dark cyberpunk minimal plain day night switch toggle',
+    // after the palette closes, so its exit animation isn't caught in the theme crossfade
+    action: () => setTimeout(toggleTheme, 200),
+  });
+
   // the swarm rebuild needs the landing page on a desktop-sized screen without reduced motion
-  if (location.pathname === '/' && window.innerWidth >= 768 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  // (and is a cyberpunk-only effect)
+  if (!isLight && location.pathname === '/' && window.innerWidth >= 768 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     commands.push({
       id: 'rebuild', label: 'Rebuild', hint: 'watch a swarm of agents build this page', Icon: Sparkles,
       keywords: 'swarm agents ai build demo watch replay animation easter egg',
@@ -191,7 +202,7 @@ const CommandPalette = () => {
         onClick={open}
         aria-label="Open command palette"
         style={{ viewTransitionName: 'cmdk-hint' }}
-        className="hidden md:flex fixed bottom-6 left-6 z-[100] items-center gap-2 px-3 py-2 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg text-[10px] font-mono uppercase tracking-widest text-gray-400 hover:text-white hover:border-purple-500/50 transition-colors"
+        className="hidden md:flex fixed bottom-6 left-6 z-[100] items-center gap-2 px-3 py-2 bg-void/60 backdrop-blur-md border border-fg/10 rounded-lg text-[10px] font-mono uppercase tracking-widest text-gray-400 hover:text-fg hover:border-purple-500/50 transition-colors"
       >
         <kbd className="text-purple-400 font-bold">{mod === '⌘' ? '⌘K' : `${mod} K`}</kbd>
         <span>Menu</span>
@@ -203,20 +214,20 @@ const CommandPalette = () => {
     <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[20vh] px-4" role="dialog" aria-modal="true" aria-label="Command palette">
 
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={close} />
+      <div className="absolute inset-0 bg-void/60 backdrop-blur-sm" onClick={close} />
 
       {/* The Palette Window */}
-      <div className="relative w-full max-w-lg bg-neutral-900 border border-white/20 rounded-xl shadow-2xl overflow-hidden animate-fade-in-up">
+      <div className="relative w-full max-w-lg bg-neutral-900 border border-fg/20 rounded-xl shadow-2xl overflow-hidden animate-fade-in-up">
 
         {/* Search Input */}
-        <div className="flex items-center px-4 border-b border-white/10">
+        <div className="flex items-center px-4 border-b border-fg/10">
           <span className="text-purple-400 text-lg mr-3">›</span>
           <input
             autoFocus
             type="text"
             placeholder="Type a command..."
             aria-label="Search commands"
-            className="w-full py-4 bg-transparent text-white outline-none placeholder-gray-500 font-mono"
+            className="w-full py-4 bg-transparent text-fg outline-none placeholder-gray-500 font-mono"
             value={query}
             onChange={(e) => { setQuery(e.target.value); setSelectedIndex(0); }}
           />
@@ -238,12 +249,12 @@ const CommandPalette = () => {
                   onClick={() => run(cmd)}
                   onMouseEnter={() => setSelectedIndex(index)}
                   className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors duration-200
-                              ${selected ? 'bg-purple-500/10 border-l-2 border-purple-500' : 'border-l-2 border-transparent hover:bg-white/5'}
+                              ${selected ? 'bg-purple-500/10 border-l-2 border-purple-500' : 'border-l-2 border-transparent hover:bg-fg/5'}
                           `}
                 >
                   <Icon size={18} aria-hidden="true" className={selected ? 'text-purple-300' : 'text-gray-500'} />
                   <span className="min-w-0">
-                    <span className={`block text-sm font-bold uppercase tracking-wider ${selected ? 'text-white' : 'text-gray-400'}`}>
+                    <span className={`block text-sm font-bold uppercase tracking-wider ${selected ? 'text-fg' : 'text-gray-400'}`}>
                       {cmd.label}
                     </span>
                     <span className="block truncate text-[11px] font-mono text-gray-600">{cmd.hint}</span>
@@ -264,7 +275,7 @@ const CommandPalette = () => {
         </div>
 
         {/* Footer */}
-        <div className="bg-black/50 px-4 py-2 border-t border-white/5 flex justify-between text-[10px] text-gray-600 uppercase tracking-widest font-bold">
+        <div className="bg-void/50 px-4 py-2 border-t border-fg/5 flex justify-between text-[10px] text-gray-600 uppercase tracking-widest font-bold">
           <span>SHADOVXW</span>
           <span>V.2.0.BUILD</span>
         </div>

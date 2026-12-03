@@ -70,15 +70,15 @@ const GlitchIntro = ({ onComplete }) => {
         <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-transparent via-fuchsia-500/10 to-transparent animate-[scan_3s_linear_infinite]" />
 
         {/* HUD corners */}
-        <div className="absolute top-4 left-4 w-6 h-6 border-t border-l border-white/30" />
-        <div className="absolute top-4 right-4 w-6 h-6 border-t border-r border-white/30" />
-        <div className="absolute bottom-4 left-4 w-6 h-6 border-b border-l border-white/30" />
-        <div className="absolute bottom-4 right-4 w-6 h-6 border-b border-r border-white/30" />
+        <div className="absolute top-4 left-4 w-6 h-6 border-t border-l border-fg/30" />
+        <div className="absolute top-4 right-4 w-6 h-6 border-t border-r border-fg/30" />
+        <div className="absolute bottom-4 left-4 w-6 h-6 border-b border-l border-fg/30" />
+        <div className="absolute bottom-4 right-4 w-6 h-6 border-b border-r border-fg/30" />
 
         {/* top bar */}
-        <div className="absolute top-8 inset-x-8 md:inset-x-12 flex justify-between text-xs md:text-sm tracking-[0.2em] text-white/75">
+        <div className="absolute top-8 inset-x-8 md:inset-x-12 flex justify-between text-xs md:text-sm tracking-[0.2em] text-fg/75">
           <span>
-            <span className="font-sans font-black tracking-tighter text-white text-lg md:text-xl">
+            <span className="font-sans font-black tracking-tighter text-fg text-lg md:text-xl">
               vw<span className="text-fuchsia-400">.</span>
             </span>
           </span>
@@ -103,12 +103,12 @@ const GlitchIntro = ({ onComplete }) => {
               {Array.from({ length: SEGMENTS }, (_, i) => (
                 <div
                   key={i}
-                  className={`h-3 flex-1 ${i < filled ? 'bg-fuchsia-400 shadow-[0_0_8px_#e879f9]' : 'bg-white/10'}`}
+                  className={`h-3 flex-1 ${i < filled ? 'bg-fuchsia-400 shadow-[0_0_8px_#e879f9]' : 'bg-fg/10'}`}
                 />
               ))}
             </div>
             <div className="flex justify-between mt-3 text-xs md:text-sm tracking-[0.2em]">
-              <span className={complete ? 'text-cyan-300 font-bold' : 'text-white/80 animate-pulse'}>
+              <span className={complete ? 'text-cyan-300 font-bold' : 'text-fg/80 animate-pulse'}>
                 {status}
               </span>
               <span className="tabular-nums text-fuchsia-400">{progress}%</span>
@@ -117,7 +117,7 @@ const GlitchIntro = ({ onComplete }) => {
 
           {/* teaser for the swarm rebuild that follows (it only runs on desktop-sized screens) */}
           <p className="hidden md:block text-center text-xs md:text-sm uppercase tracking-[0.3em] leading-relaxed animate-[fadeIn_1.2s_0.3s_ease-out_both]">
-            <span className="text-white/60">Stay a few seconds</span>
+            <span className="text-fg/60">Stay a few seconds</span>
             <br />
             <span className="text-cyan-300">and watch this website build itself</span>
             <span className="animate-pulse text-cyan-300">_</span>
@@ -132,7 +132,7 @@ const GlitchIntro = ({ onComplete }) => {
             <div key={i}>{hex(8)}</div>
           ))}
         </div>
-        <div className="absolute bottom-8 right-8 md:right-12 text-xs tracking-[0.2em] text-white/50">
+        <div className="absolute bottom-8 right-8 md:right-12 text-xs tracking-[0.2em] text-fg/50">
           SHADOVXW // V.2
         </div>
       </div>

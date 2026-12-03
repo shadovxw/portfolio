@@ -148,7 +148,7 @@ const StoryRail = ({ show = true }) => {
         <div
           aria-live="polite"
           className={`mb-3 mr-[3px] font-mono text-[9px] uppercase tracking-[0.3em] select-none transition-colors duration-500 ${
-            buildFlash ? 'text-cyan-300' : building ? 'text-white/60' : 'text-white/30'
+            buildFlash ? 'text-cyan-300' : building ? 'text-fg/60' : 'text-fg/30'
           }`}
         >
           {buildFlash ? 'build ok ✓' : building ? (
@@ -166,7 +166,7 @@ const StoryRail = ({ show = true }) => {
             onPointerCancel={endDrag}
             className={`absolute inset-y-0 right-0 w-6 touch-none ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
           >
-            <span className="absolute inset-y-0 right-[11px] w-px bg-white/10" />
+            <span className="absolute inset-y-0 right-[11px] w-px bg-fg/10" />
             {/* Fill: how much of the site has been "built" */}
             <span
               className="absolute top-0 right-[11px] w-px bg-gradient-to-b from-cyan-400 via-cyan-300 to-fuchsia-500 shadow-[0_0_8px_rgba(34,211,238,0.7)]"
@@ -174,7 +174,7 @@ const StoryRail = ({ show = true }) => {
             />
             {/* Playhead */}
             <span
-              className="absolute right-[7px] h-[9px] w-[9px] -translate-y-1/2 rounded-full border border-cyan-300 bg-black shadow-[0_0_10px_rgba(34,211,238,0.9)]"
+              className="absolute right-[7px] h-[9px] w-[9px] -translate-y-1/2 rounded-full border border-cyan-300 bg-void shadow-[0_0_10px_rgba(34,211,238,0.9)]"
               style={{ top: `${progress * 100}%` }}
             >
               <span className={`absolute inset-[2px] rounded-full bg-cyan-300 ${dragging ? '' : 'story-pulse'}`} />
@@ -197,14 +197,14 @@ const StoryRail = ({ show = true }) => {
               >
                 {/* label: active one always shows; the rest appear while hovering the rail */}
                 <span
-                  className={`pointer-events-none whitespace-nowrap rounded bg-[#0b0a0d]/85 px-1.5 py-0.5 backdrop-blur-sm font-mono text-[10px] uppercase tracking-[0.2em] transition-all duration-300 ${
+                  className={`pointer-events-none whitespace-nowrap rounded bg-page/85 px-1.5 py-0.5 backdrop-blur-sm font-mono text-[10px] uppercase tracking-[0.2em] transition-all duration-300 ${
                     isActive
-                      ? 'opacity-100 translate-x-0 text-white'
-                      : 'opacity-0 translate-x-2 text-white/50 group-hover/rail:opacity-100 group-hover/rail:translate-x-0 group-hover/node:text-white group-focus-visible/node:opacity-100'
+                      ? 'opacity-100 translate-x-0 text-fg'
+                      : 'opacity-0 translate-x-2 text-fg/50 group-hover/rail:opacity-100 group-hover/rail:translate-x-0 group-hover/node:text-fg group-focus-visible/node:opacity-100'
                   }`}
                 >
-                  <span className={isActive ? 'text-cyan-400' : 'text-white/30'}>{pad(i)}</span>{' '}
-                  <span className="text-white/35">{s.cmd}</span>{' '}
+                  <span className={isActive ? 'text-cyan-400' : 'text-fg/30'}>{pad(i)}</span>{' '}
+                  <span className="text-fg/35">{s.cmd}</span>{' '}
                   {s.label}
                 </span>
                 {i === 0 && buildFlash && (
@@ -216,7 +216,7 @@ const StoryRail = ({ show = true }) => {
                       ? 'border-cyan-300 bg-cyan-400 scale-125 shadow-[0_0_12px_rgba(34,211,238,0.9)]'
                       : done
                         ? 'border-cyan-400/80 bg-cyan-400/80'
-                        : 'border-white/30 bg-[#0b0a0d] group-hover/node:border-white/70'
+                        : 'border-fg/30 bg-page group-hover/node:border-fg/70'
                   }`}
                 />
               </button>
@@ -232,18 +232,18 @@ const StoryRail = ({ show = true }) => {
         </div>
 
         {/* footer readout */}
-        <div className="mt-3 mr-[3px] text-right font-mono text-[9px] uppercase tracking-[0.25em] text-white/35 select-none">
+        <div className="mt-3 mr-[3px] text-right font-mono text-[9px] uppercase tracking-[0.25em] text-fg/35 select-none">
           <span className="text-cyan-400">{pad(active)}</span>/{pad(LAST_STAGE)}
-          <span className="block text-white/25">{active === LAST_STAGE ? 'shipped ✓' : current.cmd}</span>
+          <span className="block text-fg/25">{active === LAST_STAGE ? 'shipped ✓' : current.cmd}</span>
           <button
             type="button"
             onClick={toggleSound}
             aria-pressed={!muted}
             aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
-            className="mt-2 inline-flex items-center gap-1 tracking-[0.25em] text-white/30 transition-colors hover:text-cyan-300"
+            className="mt-2 inline-flex items-center gap-1 tracking-[0.25em] text-fg/30 transition-colors hover:text-cyan-300"
           >
             <span className={muted ? 'line-through' : ''}>sfx</span>
-            <span className={muted ? 'text-white/20' : 'text-cyan-400'}>{muted ? 'off' : 'on'}</span>
+            <span className={muted ? 'text-fg/20' : 'text-cyan-400'}>{muted ? 'off' : 'on'}</span>
           </button>
         </div>
       </nav>
@@ -254,14 +254,14 @@ const StoryRail = ({ show = true }) => {
       <div
         data-swarm-skip=""
         aria-hidden="true"
-        className={`fixed inset-x-0 top-0 z-[220] h-[3px] bg-white/5 md:hidden transition-opacity duration-1000 ${show ? 'opacity-100' : 'opacity-0'}`}
+        className={`fixed inset-x-0 top-0 z-[220] h-[3px] bg-fg/5 md:hidden transition-opacity duration-1000 ${show ? 'opacity-100' : 'opacity-0'}`}
       >
         <span
-          className="absolute inset-y-0 left-0 bg-gradient-to-r from-violet-400 to-rose-500"
+          className="absolute inset-y-0 left-0 bg-gradient-to-r from-violet-400 to-rose-500 light:from-cyan-500 light:to-cyan-500"
           style={{ width: `${progress * 100}%` }}
         />
         {tops.slice(1).map((t, i) => (
-          <span key={i} className="absolute top-0 h-full w-[2px] bg-black/80" style={{ left: frac(t) }} />
+          <span key={i} className="absolute top-0 h-full w-[2px] bg-void/80" style={{ left: frac(t) }} />
         ))}
       </div>
     </>

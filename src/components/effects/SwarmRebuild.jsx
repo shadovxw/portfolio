@@ -644,8 +644,13 @@ const SwarmRebuild = () => {
       window.removeEventListener('intro-leaving', onIntro);
       window.removeEventListener('start-rebuild', onStart);
       window.removeEventListener('keydown', onKey);
-      engine.current?.exit();
-      engine.current = null;
+      if (engine.current) {
+        engine.current.exit();
+        engine.current = null;
+        // unmounted mid-run (e.g. switched to the light theme): tell the story rail it's over
+        window.__swarmStatus = { status: 'idle', done: 0, total: 0 };
+        window.dispatchEvent(new CustomEvent('swarm-status', { detail: window.__swarmStatus }));
+      }
     };
   }, [start, startFast, startIntro, exit]);
 
@@ -661,7 +666,7 @@ const SwarmRebuild = () => {
         type="button"
         data-swarm-ui=""
         onClick={() => engine.current?.goLive()}
-        className="fixed bottom-6 left-1/2 z-[9999] flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/15 bg-black/70 px-4 py-2 font-mono text-[11px] uppercase tracking-widest text-gray-300 backdrop-blur-xl hover:border-purple-400/60"
+        className="fixed bottom-6 left-1/2 z-[9999] flex -translate-x-1/2 items-center gap-3 rounded-full border border-fg/15 bg-void/70 px-4 py-2 font-mono text-[11px] uppercase tracking-widest text-gray-300 backdrop-blur-xl hover:border-purple-400/60"
       >
         <span>Building · {pct}%</span>
         <span className="text-gray-500">click to skip</span>
@@ -669,14 +674,14 @@ const SwarmRebuild = () => {
       document.body
     );
   }
-  const btn = 'rounded-full border border-white/15 px-3 py-1 text-[11px] uppercase tracking-wider transition-colors hover:border-purple-400/70 hover:text-white';
+  const btn = 'rounded-full border border-fg/15 px-3 py-1 text-[11px] uppercase tracking-wider transition-colors hover:border-purple-400/70 hover:text-fg';
 
   return createPortal(
     <div
       data-swarm-ui=""
       role="region"
       aria-label="Swarm rebuild controls"
-      className="fixed bottom-6 left-1/2 z-[9999] flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/15 bg-black/75 px-4 py-2 font-mono text-[11px] text-gray-300 shadow-2xl backdrop-blur-xl"
+      className="fixed bottom-6 left-1/2 z-[9999] flex -translate-x-1/2 items-center gap-3 rounded-full border border-fg/15 bg-void/75 px-4 py-2 font-mono text-[11px] text-gray-300 shadow-2xl backdrop-blur-xl"
     >
       <span className="whitespace-nowrap" aria-live="polite">
         {status === 'live'
@@ -684,7 +689,7 @@ const SwarmRebuild = () => {
           : `${stats.agents} agents · ${stats.done} / ${stats.total} layers${status === 'complete' ? ' · complete' : ''}`}
       </span>
       {status !== 'live' && (
-        <span className="hidden h-1 w-28 overflow-hidden rounded-full bg-white/10 sm:block" aria-hidden="true">
+        <span className="hidden h-1 w-28 overflow-hidden rounded-full bg-fg/10 sm:block" aria-hidden="true">
           <span className="block h-full rounded-full bg-purple-400 transition-[width] duration-300" style={{ width: `${pct}%` }} />
         </span>
       )}

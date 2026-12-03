@@ -4,7 +4,7 @@ import HackerText from '../components/effects/HackerText';
 
 const NotFoundPage = () => {
   return (
-    <div className="h-screen w-full bg-black text-red-500 font-mono flex flex-col items-center justify-center relative overflow-hidden">
+    <div className="h-screen w-full bg-void text-red-500 font-mono flex flex-col items-center justify-center relative overflow-hidden">
 
       {/* Glitch Background */}
       <div className="absolute inset-0 opacity-20 pointer-events-none">
@@ -27,7 +27,7 @@ const NotFoundPage = () => {
 
       <Link
         to="/"
-        className="px-8 py-3 border border-red-500 text-red-500 hover:bg-red-500 hover:text-black transition-colors uppercase font-bold tracking-widest text-xs"
+        className="px-8 py-3 border border-red-500 text-red-500 hover:bg-red-500 hover:text-void transition-colors uppercase font-bold tracking-widest text-xs"
       >
         Return to Safety
       </Link>

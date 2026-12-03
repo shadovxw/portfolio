@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
+import { useSystem } from '../../hooks/useSystem';
 
 const HackerText = ({ label, trigger = false }) => {
+  const { isLight } = useSystem(); // light theme: plain text, no scramble
   const [displayText, setDisplayText] = useState(label);
   const charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&";
 
   const scramble = () => {
+    if (isLight) return;
     let iterations = 0;
     const interval = setInterval(() => {
       setDisplayText(prev =>

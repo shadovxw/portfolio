@@ -26,7 +26,7 @@ const TextReveal = ({ text, className = "" }) => {
             word.style.opacity = '1';
             word.style.filter = 'blur(0px)';
             word.style.transform = 'translateY(0)';
-            word.style.color = '#fff'; // White
+            word.style.color = 'var(--color-fg)'; // white (ink in the light theme)
         } else {
             word.style.opacity = '0.2';
             word.style.filter = 'blur(2px)';

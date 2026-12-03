@@ -80,13 +80,13 @@ const SkillIcon = ({ name }) => {
   const icon = STACK_ICONS[name];
   if (!icon) {
     // no brand mark (Spline): a neutral 3D cube keeps the rows aligned
-    return <Box aria-hidden="true" strokeWidth={1.5} className="h-6 w-6 shrink-0 text-white/35 transition-colors duration-300 group-hover/skill:text-cyan-400" />;
+    return <Box aria-hidden="true" strokeWidth={1.5} className="h-6 w-6 shrink-0 text-fg/35 transition-colors duration-300 group-hover/skill:text-cyan-400" />;
   }
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className="h-6 w-6 shrink-0 fill-white/35 transition-colors duration-300 group-hover/skill:fill-[var(--brand)]"
+      className="h-6 w-6 shrink-0 fill-fg/35 transition-colors duration-300 group-hover/skill:fill-[var(--brand)]"
       style={{ '--brand': icon.color }}
     >
       <path d={icon.path} />
@@ -137,7 +137,7 @@ const TiltCard = ({ group, delay }) => {
         rotateX,
         transformStyle: "preserve-3d",
       }}
-      className="relative h-full p-8 rounded-2xl bg-white/[0.03] border border-white/10 transition-colors duration-500 hover:bg-white/[0.06] hover:border-cyan-500/30 shadow-2xl shadow-cyan-500/10"
+      className="relative h-full p-8 rounded-2xl bg-fg/[0.03] border border-fg/10 transition-colors duration-500 hover:bg-fg/[0.06] hover:border-cyan-500/30 shadow-2xl shadow-cyan-500/10"
     >
       <div style={{ transform: "translateZ(50px)" }} className="relative flex h-full flex-col">
         <h3 className="text-xs tracking-[0.3em] uppercase font-bold text-cyan-400 mb-12">
@@ -159,14 +159,14 @@ const TiltCard = ({ group, delay }) => {
                 onMouseLeave={() => highlightTags([])}
                 onFocus={() => usedIn.length && highlightTags(skill.match)}
                 onBlur={() => highlightTags([])}
-                className="group/skill relative flex items-center gap-3 text-xl lg:text-2xl font-bold text-white/80 transition-colors hover:z-30 focus-within:z-30 hover:text-cyan-400 focus-visible:text-cyan-400 outline-none cursor-default"
+                className="group/skill relative flex items-center gap-3 text-xl lg:text-2xl font-bold text-fg/80 transition-colors hover:z-30 focus-within:z-30 hover:text-cyan-400 focus-visible:text-cyan-400 outline-none cursor-default"
               >
                 <SkillIcon name={skill.name} />
                 <span>{skill.name}</span>
                 {usedIn.length > 0 && (
                   // floats above the row (pb bridges the gap so the pointer can reach the links)
                   <span className="invisible absolute bottom-full left-0 z-30 pb-2 opacity-0 transition-[opacity,visibility] duration-200 group-hover/skill:visible group-hover/skill:opacity-100 group-focus-within/skill:visible group-focus-within/skill:opacity-100">
-                    <span className="flex items-center gap-2 whitespace-nowrap rounded-md border border-cyan-500/30 bg-[#0b0a0d] px-3 py-1.5 font-mono text-[10px] font-normal uppercase tracking-[0.2em] text-white/70 shadow-lg shadow-black/50">
+                    <span className="flex items-center gap-2 whitespace-nowrap rounded-md border border-cyan-500/30 bg-page px-3 py-1.5 font-mono text-[10px] font-normal uppercase tracking-[0.2em] text-fg/70 shadow-lg shadow-void/50">
                       used in →
                       {usedIn.map((proj) => (
                         <a
@@ -193,7 +193,7 @@ const TiltCard = ({ group, delay }) => {
 const StackPage = () => {
   return (
     <section
-      className="bg-[#0b0a0d] text-white px-6 md:px-12 lg:px-24 py-24 overflow-hidden"
+      className="bg-page text-fg px-6 md:px-12 lg:px-24 py-24 overflow-hidden"
     >
       {/* Header Section (same shape as Projects) */}
       <BlurReveal className="mb-16" blur={4} y={16} duration={0.7}>
@@ -205,11 +205,11 @@ const StackPage = () => {
             MODULES: <CountUp to={MODULE_COUNT} />
           </span>
         </div>
-        <h3 className="text-5xl md:text-8xl font-black text-white uppercase tracking-tighter">
+        <h3 className="text-5xl md:text-8xl font-black text-fg uppercase tracking-tighter">
           The <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 to-purple-600">Stack</span>
         </h3>
         <p className="font-mono text-sm text-cyan-400/80 mt-6">$ stack --list --verbose</p>
-        <p className="text-white/70 max-w-2xl text-lg md:text-xl mt-3">
+        <p className="text-fg/70 max-w-2xl text-lg md:text-xl mt-3">
           A collection of technologies I’ve learned, worked with, and continue to improve through hands-on projects.
         </p>
       </BlurReveal>

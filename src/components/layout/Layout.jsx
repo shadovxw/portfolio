@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import GlitchIntro from '../system/preloaders/GlitchIntro';
+import { useSystem } from '../../hooks/useSystem';
 
 const SEEN_KEY = 'introSeen';
 
@@ -29,6 +30,7 @@ const markIntroSeen = () => {
 const Layout = () => {
   const location = useLocation();
   const isHomePage = location.pathname === '/';
+  const { isLight } = useSystem(); // the glitch boot intro is cyberpunk-only
 
   // 1. If it's the Home Page (and not skipped), we start with the intro showing.
   // 2. If it's NOT Home, we start with the intro hidden.
@@ -44,10 +46,16 @@ const Layout = () => {
     setShowTerminal(false);
   };
 
+  // Light theme: the intro never plays, and it counts as seen, so switching to cyberpunk
+  // later (or mid-intro) doesn't drop the boot sequence over the live page.
+  const skipForLight = isLight && showTerminal;
+  if (skipForLight) markIntroSeen();
+  if (skipForLight) setShowTerminal(false); // state update during render: React re-renders before painting
+
   return (
     <>
       {/* Show Terminal ONLY if we are on Home Page AND it hasn't finished yet */}
-      {showTerminal && isHomePage && <GlitchIntro onComplete={finishIntro} />}
+      {showTerminal && isHomePage && !isLight && <GlitchIntro onComplete={finishIntro} />}
 
       {/* Render the actual page (Home, About, etc.) 
         We pass a special prop 'enableIntro' to the page.

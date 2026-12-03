@@ -53,7 +53,7 @@ const ContactForm = ({ onSent, fallbackEmail }) => {
 
   const labelClass = 'block mb-1.5 font-mono text-[10px] uppercase tracking-[0.25em] text-gray-400';
   const inputClass =
-    'w-full bg-neutral-900/85 border border-white/10 rounded-lg px-4 py-3 text-sm text-white placeholder:text-neutral-600 font-mono outline-none transition focus:border-cyan-500/70 focus:ring-2 focus:ring-cyan-500/30';
+    'w-full bg-neutral-900/85 border border-fg/10 rounded-lg px-4 py-3 text-sm text-fg placeholder:text-neutral-600 font-mono outline-none transition focus:border-cyan-500/70 focus:ring-2 focus:ring-cyan-500/30';
 
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-2xl mx-auto mt-10 mb-8 text-left space-y-4">
@@ -80,7 +80,7 @@ const ContactForm = ({ onSent, fallbackEmail }) => {
       <button
         type="submit"
         disabled={status === 'sending'}
-        className="w-full flex items-center justify-center gap-2 px-10 py-4 border border-cyan-500/60 bg-transparent text-cyan-200 font-black uppercase tracking-widest text-xs rounded-full transition-all duration-300 hover:bg-cyan-500 hover:text-black focus-visible:bg-cyan-500 focus-visible:text-black outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full flex items-center justify-center gap-2 px-10 py-4 border border-cyan-500/60 bg-transparent text-cyan-200 font-black uppercase tracking-widest text-xs rounded-full transition-all duration-300 hover:bg-cyan-500 hover:text-void focus-visible:bg-cyan-500 focus-visible:text-void outline-none disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <Send size={14} />
         {status === 'sending' ? 'Transmitting…' : 'Send Message'}

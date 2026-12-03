@@ -33,7 +33,7 @@ const contactInfo = {
 const COMMAND_CHIPS = ['projects', 'resume', 'status', 'contact', 'help'];
 
 const Footer = () => {
-  const { playHover, playClick } = useSystem();
+  const { playHover, playClick, isLight } = useSystem();
   const [input, setInput] = useState('');
   const [copied, setCopied] = useState(false);
   const [history, setHistory] = useState([
@@ -116,25 +116,27 @@ const Footer = () => {
   };
 
   const chipClass =
-    'inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.15em] text-gray-300 transition-colors hover:border-cyan-500/60 hover:text-cyan-300 focus-visible:border-cyan-500/60 focus-visible:text-cyan-300 outline-none';
+    'inline-flex items-center gap-2 rounded-full border border-fg/15 bg-fg/[0.03] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.15em] text-gray-300 transition-colors hover:border-cyan-500/60 hover:text-cyan-300 focus-visible:border-cyan-500/60 focus-visible:text-cyan-300 outline-none';
 
   return (
     // pt-32 keeps the heading clear of the fixed nav when you reach the very bottom
-    <footer id="footer" className="relative w-full min-h-screen bg-black text-white flex flex-col justify-between overflow-hidden pt-32">
+    <footer id="footer" className="relative w-full min-h-screen bg-void text-fg flex flex-col justify-between overflow-hidden pt-32">
 
       {/* 1. NEURAL BACKGROUND: the stars fade in from the top instead of starting at a hard line */}
-      <div className="absolute inset-0 z-0" style={{ maskImage: STAR_MASK, WebkitMaskImage: STAR_MASK }}>
-        <Suspense fallback={null}>
-          <ConnectionField fallback={<ConstellationCanvas />} />
-        </Suspense>
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/90 pointer-events-none" />
-      </div>
+      {!isLight && (
+        <div className="absolute inset-0 z-0" style={{ maskImage: STAR_MASK, WebkitMaskImage: STAR_MASK }}>
+          <Suspense fallback={null}>
+            <ConnectionField fallback={<ConstellationCanvas />} />
+          </Suspense>
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-void/90 pointer-events-none" />
+        </div>
+      )}
 
       {/* bridge: the About section's colour melting into black */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-56 bg-gradient-to-b from-[#0b0a0d] to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-56 bg-gradient-to-b from-page to-transparent" />
 
       {/* soft dark glow behind the form so the particles thin out where you type */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] bg-[radial-gradient(ellipse_45%_32%_at_50%_66%,rgb(0_0_0/0.8),transparent_70%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] light:hidden bg-[radial-gradient(ellipse_45%_32%_at_50%_66%,rgb(0_0_0/0.8),transparent_70%)]" />
 
       {/* 2. MAIN CALL TO ACTION (CENTERED) */}
       <div className="relative z-10 flex-grow flex flex-col justify-center items-center text-center px-4">
@@ -181,9 +183,9 @@ const Footer = () => {
 
       {/* 3. INTEGRATED SYSTEM TERMINAL (BOTTOM) */}
       <div className="relative z-20 w-full max-w-[704px] mx-auto px-4 pb-8">
-        <div className="bg-neutral-900/80 backdrop-blur-xl border border-white/10 rounded-xl overflow-hidden shadow-[0_-20px_50px_rgba(0,0,0,0.5)]">
+        <div className="bg-neutral-900/80 backdrop-blur-xl border border-fg/10 rounded-xl overflow-hidden shadow-[0_-20px_50px_rgba(0,0,0,0.5)]">
           {/* Terminal Top Bar */}
-          <div className="bg-neutral-800/50 px-4 py-2 flex items-center justify-between border-b border-white/5">
+          <div className="bg-neutral-800/50 px-4 py-2 flex items-center justify-between border-b border-fg/5">
             <div className="flex gap-2">
               <div className="w-2 h-2 rounded-full bg-red-500/20" />
               <div className="w-2 h-2 rounded-full bg-yellow-500/20" />
@@ -197,7 +199,7 @@ const Footer = () => {
           {/* Output Scroll Area */}
           <div ref={scrollRef} data-lenis-prevent className="h-24 overflow-y-auto overscroll-contain p-4 font-mono text-[11px] leading-relaxed space-y-1 scrollbar-hide">
             {history.map((l, i) => (
-              <div key={i} className={`${l.type === 'user' ? 'text-white font-bold' :
+              <div key={i} className={`${l.type === 'user' ? 'text-fg font-bold' :
                   l.type === 'error' ? 'text-red-500' :
                     'text-cyan-400/70'
                 }`}>
@@ -214,7 +216,7 @@ const Footer = () => {
                 type="button"
                 onClick={() => runCommand(c)}
                 onMouseEnter={() => playHover()}
-                className="rounded border border-white/10 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-cyan-300/80 transition-colors hover:border-cyan-500/60 hover:text-cyan-200 focus-visible:border-cyan-500/60 outline-none"
+                className="rounded border border-fg/10 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-cyan-300/80 transition-colors hover:border-cyan-500/60 hover:text-cyan-200 focus-visible:border-cyan-500/60 outline-none"
               >
                 {c}
               </button>
@@ -222,7 +224,7 @@ const Footer = () => {
           </div>
 
           {/* Input Line */}
-          <div className="flex items-center gap-3 p-4 bg-black/40 border-t border-white/5">
+          <div className="flex items-center gap-3 p-4 bg-void/40 border-t border-fg/5">
             <span className="text-cyan-500 font-black animate-pulse">{`>>`}</span>
             <input
               type="text"
@@ -231,7 +233,7 @@ const Footer = () => {
               onKeyDown={handleCommand}
               placeholder="ENTER_COMMAND_TO_EXECUTE..."
               aria-label="Terminal command"
-              className="bg-transparent border-none outline-none text-white text-[11px] font-mono w-full placeholder:text-neutral-700"
+              className="bg-transparent border-none outline-none text-fg text-[11px] font-mono w-full placeholder:text-neutral-700"
             />
           </div>
         </div>

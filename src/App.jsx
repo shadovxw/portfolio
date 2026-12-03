@@ -26,7 +26,7 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const ConstructionPage = lazy(() => import('./pages/ConstructionPage'));
 
 const App = () => {
-  const { matrixMode } = useSystem();
+  const { matrixMode, isLight } = useSystem();
 
   useEffect(() => {
     const lenis = new Lenis({
@@ -44,29 +44,32 @@ const App = () => {
   }, []);
 
   return (
-    <div className="min-h-screen transition-all duration-1000 ease-in-out cursor-auto lg:cursor-none">
+    // Light theme: the normal cursor, and none of the cyberpunk layers below.
+    <div className={`min-h-screen transition-all duration-1000 ease-in-out cursor-auto ${isLight ? '' : 'lg:cursor-none'}`}>
 
-      <GlowCursor />
+      {!isLight && <GlowCursor />}
 
       {/* 1. MATRIX RAIN (Only shows when triggered) */}
-      {matrixMode && <MatrixRain />}
+      {!isLight && matrixMode && <MatrixRain />}
 
-      {!matrixMode && <CyberGrid />}
+      {!isLight && !matrixMode && <CyberGrid />}
 
-      {/* 2. COLOR CONTROLLER (The Overlay) 
+      {/* 2. COLOR CONTROLLER (The Overlay)
             - IF Matrix Mode is OFF (Default): We use 'backdrop-hue-rotate-90' (The Green/Purple look you liked).
             - IF Matrix Mode is ON: We switch to 'backdrop-hue-rotate-[280deg]' (A Deep Red/Gold "Hacked" look).
         */}
-      <div
-        className={`fixed inset-0 pointer-events-none z-[100] transition-all duration-1000 ${matrixMode
-          ? 'backdrop-hue-rotate-[280deg] bg-red-900/10'  // <--- Active "Matrix" Color (Red/Hacked)
-          : 'backdrop-hue-rotate-90 bg-transparent'       // <--- Default Color (The Green/Purple you liked)
-          }`}
-      />
+      {!isLight && (
+        <div
+          className={`fixed inset-0 pointer-events-none z-[100] transition-all duration-1000 ${matrixMode
+            ? 'backdrop-hue-rotate-[280deg] bg-red-900/10'  // <--- Active "Matrix" Color (Red/Hacked)
+            : 'backdrop-hue-rotate-90 bg-transparent'       // <--- Default Color (The Green/Purple you liked)
+            }`}
+        />
+      )}
 
       <ScrollProgress />
-      <SystemMonitor />
-      <Suspense fallback={null}><SwarmRebuild /></Suspense>
+      {!isLight && <SystemMonitor />}
+      {!isLight && <Suspense fallback={null}><SwarmRebuild /></Suspense>}
 
       <Router>
         <CommandPalette />

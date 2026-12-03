@@ -44,12 +44,12 @@ export const projects = [
 
 // Placeholder artwork per project until real screenshots or clips exist.
 // Add `image: someImport` to a project above to show that instead.
-const GRID = 'linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px)';
+const GRID = 'linear-gradient(color-mix(in srgb, var(--color-fg) 6%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--color-fg) 6%, transparent) 1px, transparent 1px)';
 const VISUALS = {
   SHADOVXW_CLOUD: { icon: Cloud, gradient: 'from-cyan-500/30 via-blue-700/20', pattern: GRID, size: '24px 24px' },
-  Echo: { icon: AudioLines, gradient: 'from-blue-500/30 via-sky-700/20', pattern: 'repeating-linear-gradient(90deg, rgb(255 255 255 / 0.12) 0 3px, transparent 3px 9px)', size: 'auto' },
-  'WAVE DRIVE': { icon: Hand, gradient: 'from-emerald-500/25 via-cyan-700/20', pattern: 'radial-gradient(rgb(255 255 255 / 0.2) 1px, transparent 1px)', size: '14px 14px' },
-  BLABLAVERSE: { icon: MessageSquare, gradient: 'from-sky-500/30 via-cyan-700/20', pattern: 'repeating-linear-gradient(45deg, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 10px)', size: 'auto' },
+  Echo: { icon: AudioLines, gradient: 'from-blue-500/30 via-sky-700/20', pattern: 'repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-fg) 12%, transparent) 0 3px, transparent 3px 9px)', size: 'auto' },
+  'WAVE DRIVE': { icon: Hand, gradient: 'from-emerald-500/25 via-cyan-700/20', pattern: 'radial-gradient(color-mix(in srgb, var(--color-fg) 20%, transparent) 1px, transparent 1px)', size: '14px 14px' },
+  BLABLAVERSE: { icon: MessageSquare, gradient: 'from-sky-500/30 via-cyan-700/20', pattern: 'repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-fg) 6%, transparent) 0 1px, transparent 1px 10px)', size: 'auto' },
 };
 
 const FADE_MASK = 'radial-gradient(ellipse at center, #000 30%, transparent 85%)';
@@ -72,11 +72,11 @@ const ProjectVisual = ({ proj, className = '' }) => {
           <Icon
             size={72}
             strokeWidth={1.25}
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-white/70 transition-transform duration-500 group-hover:scale-110"
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-fg/70 transition-transform duration-500 group-hover:scale-110"
           />
         </>
       )}
-      <span className="absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.2em] text-white/50">
+      <span className="absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.2em] text-fg/50">
         {proj.tech.slice(0, 3).join(' · ')}
       </span>
     </div>
@@ -99,7 +99,7 @@ const ProjectSection = () => {
   }, []);
 
   return (
-    <section id="projects" className="relative w-full py-24 px-6 md:px-20 bg-[#0b0a0d] z-10">
+    <section id="projects" className="relative w-full py-24 px-6 md:px-20 bg-page z-10">
 
       {/* Section Header */}
       <BlurReveal className="mb-20" blur={4} y={16} duration={0.7}>
@@ -111,7 +111,7 @@ const ProjectSection = () => {
             TOTAL_RECORDS: {projects.length.toString().padStart(2, '0')}
           </span>
         </div>
-        <h3 className="text-5xl md:text-8xl font-black text-white uppercase tracking-tighter">
+        <h3 className="text-5xl md:text-8xl font-black text-fg uppercase tracking-tighter">
           Selected <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 to-purple-600">Works</span>
         </h3>
       </BlurReveal>
@@ -134,7 +134,7 @@ const ProjectSection = () => {
             <HoloCard
               glow
               maxTilt={featured ? 2 : 4}
-              className="w-full h-full bg-neutral-900/40 rounded-xl overflow-hidden group border border-white/5 transition-colors duration-500 hover:bg-neutral-900/80"
+              className="w-full h-full bg-neutral-900/40 rounded-xl overflow-hidden group border border-fg/5 transition-colors duration-500 hover:bg-neutral-900/80"
             >
               <article id={projectAnchor(proj.title)} className={`flex h-full scroll-mt-32 flex-col ${featured ? 'md:flex-row' : ''}`}>
                 <ProjectVisual
@@ -148,7 +148,7 @@ const ProjectSection = () => {
                     <span className="text-[10px] font-mono text-cyan-500/80 tracking-widest uppercase py-1 border-b border-cyan-500/30">
                       [{index + 1}] // {proj.category}
                     </span>
-                    <div className="shrink-0 w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-white transition-all duration-500 group-hover:bg-cyan-500 group-hover:text-black group-hover:border-cyan-500">
+                    <div className="shrink-0 w-10 h-10 rounded-full border border-fg/10 flex items-center justify-center text-fg transition-all duration-500 group-hover:bg-cyan-500 group-hover:text-void group-hover:border-cyan-500">
                       <ArrowRight size={18} className="-rotate-45 transition-transform duration-500 group-hover:rotate-0" />
                     </div>
                   </div>
@@ -159,7 +159,7 @@ const ProjectSection = () => {
                     </span>
                   )}
 
-                  <h4 className={`font-black uppercase tracking-tighter text-white transition-colors duration-500 group-hover:text-cyan-400 mb-4 ${featured ? 'text-3xl lg:text-5xl' : 'text-2xl lg:text-3xl'}`}>
+                  <h4 className={`font-black uppercase tracking-tighter text-fg transition-colors duration-500 group-hover:text-cyan-400 mb-4 ${featured ? 'text-3xl lg:text-5xl' : 'text-2xl lg:text-3xl'}`}>
                     {proj.title}
                   </h4>
 
@@ -169,7 +169,7 @@ const ProjectSection = () => {
 
                   <div className="flex flex-wrap gap-x-4 gap-y-2 mb-6">
                     {proj.tech.map(t => (
-                      <span key={t} className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors duration-200 ${litTags.includes(t) ? 'text-white underline decoration-cyan-400 underline-offset-4' : 'text-cyan-200/80'}`}>
+                      <span key={t} className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors duration-200 ${litTags.includes(t) ? 'text-fg underline decoration-cyan-400 underline-offset-4' : 'text-cyan-200/80'}`}>
                         #{t}
                       </span>
                     ))}
@@ -177,12 +177,12 @@ const ProjectSection = () => {
 
                   <div className="mt-auto flex flex-wrap gap-3">
                     {proj.github !== "#" && (
-                      <a href={proj.github} target="_blank" rel="noopener noreferrer" onClick={() => playClick()} className="flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-xs font-bold uppercase tracking-wider text-white hover:bg-white hover:text-black transition-all">
+                      <a href={proj.github} target="_blank" rel="noopener noreferrer" onClick={() => playClick()} className="flex items-center gap-2 px-4 py-2 bg-fg/5 border border-fg/10 rounded-lg text-xs font-bold uppercase tracking-wider text-fg hover:bg-fg hover:text-void transition-all">
                         <Github size={14} /> GitHub
                       </a>
                     )}
                     {proj.website !== "#" && (
-                      <a href={proj.website} target="_blank" rel="noopener noreferrer" onClick={() => playClick()} className="flex items-center gap-2 px-4 py-2 bg-cyan-500/10 border border-cyan-500/20 rounded-lg text-xs font-bold uppercase tracking-wider text-cyan-400 hover:bg-cyan-500 hover:text-white transition-all">
+                      <a href={proj.website} target="_blank" rel="noopener noreferrer" onClick={() => playClick()} className="flex items-center gap-2 px-4 py-2 bg-cyan-500/10 border border-cyan-500/20 rounded-lg text-xs font-bold uppercase tracking-wider text-cyan-400 hover:bg-cyan-500 hover:text-fg transition-all">
                         <ExternalLink size={14} /> Live Demo
                       </a>
                     )}
@@ -206,11 +206,11 @@ const ProjectSection = () => {
               onClick={() => playClick()}
               className="w-full h-full p-10 flex flex-col items-center justify-center text-center space-y-6 min-h-[300px]"
             >
-              <div className="p-4 bg-cyan-500/10 rounded-full text-cyan-400 group-hover:scale-110 group-hover:bg-cyan-500 group-hover:text-black transition-all duration-500">
+              <div className="p-4 bg-cyan-500/10 rounded-full text-cyan-400 group-hover:scale-110 group-hover:bg-cyan-500 group-hover:text-void transition-all duration-500">
                 <Github size={40} />
               </div>
               <div className="space-y-2">
-                <h4 className="text-xl font-black text-white uppercase tracking-widest">Git Repos</h4>
+                <h4 className="text-xl font-black text-fg uppercase tracking-widest">Git Repos</h4>
                 <p className="text-gray-400 text-[11px] font-mono tracking-tighter max-w-[220px]">
                   Access the source code for all experimental builds.
                 </p>
@@ -237,11 +237,11 @@ const ProjectSection = () => {
               className="w-full h-full p-10 flex flex-col items-center justify-center text-center space-y-6 min-h-[300px]"
             >
               {/* Purple Icon Container */}
-              <div className="p-4 bg-purple-500/10 rounded-full text-purple-400 group-hover:scale-110 group-hover:bg-purple-500 group-hover:text-white transition-all duration-500">
+              <div className="p-4 bg-purple-500/10 rounded-full text-purple-400 group-hover:scale-110 group-hover:bg-purple-500 group-hover:text-fg transition-all duration-500">
                 <LayoutGrid size={40} />
               </div>
               <div className="space-y-2">
-                <h4 className="text-xl font-black text-white uppercase tracking-widest">Full Archive</h4>
+                <h4 className="text-xl font-black text-fg uppercase tracking-widest">Full Archive</h4>
                 <p className="text-gray-400 text-[11px] font-mono tracking-tighter max-w-[220px]">
                   View the complete database of projects, videos, and galleries.
                 </p>

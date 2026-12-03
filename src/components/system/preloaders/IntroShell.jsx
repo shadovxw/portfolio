@@ -28,7 +28,7 @@ const IntroShell = ({ complete, onComplete, holdMs = 300, children }) => {
   return (
     <div
       data-swarm-skip
-      className={`fixed inset-0 z-[250] bg-[#0a0a0a] text-white font-mono transition-transform duration-700 ease-in-out will-change-transform ${leaving ? '-translate-y-full' : 'translate-y-0'}`}
+      className={`fixed inset-0 z-[250] bg-[#0a0a0a] text-fg font-mono transition-transform duration-700 ease-in-out will-change-transform ${leaving ? '-translate-y-full' : 'translate-y-0'}`}
     >
       {/* scanlines + vignette, same as the old terminal */}
       <div className="absolute inset-0 pointer-events-none z-10 opacity-20 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.1)_50%)] bg-[length:100%_3px]" />

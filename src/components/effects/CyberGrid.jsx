@@ -51,10 +51,10 @@ const CyberGrid = () => {
         />
 
         {/* 3. Little Crosshairs (Decorations) */}
-        <div className="absolute top-10 left-10 w-4 h-4 border-t border-l border-white/20" />
-        <div className="absolute top-10 right-10 w-4 h-4 border-t border-r border-white/20" />
-        <div className="absolute bottom-10 left-10 w-4 h-4 border-b border-l border-white/20" />
-        <div className="absolute bottom-10 right-10 w-4 h-4 border-b border-r border-white/20" />
+        <div className="absolute top-10 left-10 w-4 h-4 border-t border-l border-fg/20" />
+        <div className="absolute top-10 right-10 w-4 h-4 border-t border-r border-fg/20" />
+        <div className="absolute bottom-10 left-10 w-4 h-4 border-b border-l border-fg/20" />
+        <div className="absolute bottom-10 right-10 w-4 h-4 border-b border-r border-fg/20" />
 
     </div>
   );

@@ -3,6 +3,7 @@ import StageTag from '../story/StageTag';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import BlurReveal from '../effects/BlurReveal';
 import HoloCard from '../ui/HoloCard';
+import { useSystem } from '../../hooks/useSystem';
 
 // three.js + the cable scene only load once the section is near the viewport
 const ExperienceRail = lazy(() => import('./ExperienceRail'));
@@ -80,10 +81,10 @@ const TimelineCard = ({ item, side, active, animate }) => {
       >
         <HoloCard maxTilt={4} className="rounded-xl">
           <div
-            className={`rounded-xl border bg-black/50 p-8 backdrop-blur-sm transition-all duration-700 ${
+            className={`rounded-xl border bg-void/50 p-8 backdrop-blur-sm transition-all duration-700 ${
               active
                 ? 'border-cyan-500/60 shadow-[0_0_40px_-10px_rgba(6,182,212,0.45)]'
-                : 'border-white/10'
+                : 'border-fg/10'
             }`}
           >
             <div className="mb-5 flex items-center justify-between gap-4">
@@ -91,23 +92,23 @@ const TimelineCard = ({ item, side, active, animate }) => {
                 <span
                   aria-hidden="true"
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border font-mono text-[11px] font-bold tracking-wider transition-colors duration-700 ${
-                    active ? 'border-cyan-500/60 text-cyan-400' : 'border-white/10 text-white/40'
+                    active ? 'border-cyan-500/60 text-cyan-400' : 'border-fg/10 text-fg/40'
                   }`}
                 >
                   {item.badge}
                 </span>
-                <span className={`font-mono text-xs uppercase tracking-[0.2em] transition-colors duration-700 ${active ? 'text-white' : 'text-white/50'}`}>
+                <span className={`font-mono text-xs uppercase tracking-[0.2em] transition-colors duration-700 ${active ? 'text-fg' : 'text-fg/50'}`}>
                   {item.period}
                 </span>
               </div>
-              <span className="rounded-full border border-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-gray-500">
+              <span className="rounded-full border border-fg/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-gray-500">
                 {item.type}
               </span>
             </div>
 
             {/* one role, or a promotion path */}
             {item.roles.length === 1 ? (
-              <h3 className="mb-2 text-xl font-bold text-white transition-colors group-hover:text-cyan-400 md:text-2xl">
+              <h3 className="mb-2 text-xl font-bold text-fg transition-colors group-hover:text-cyan-400 md:text-2xl">
                 {item.roles[0].title}
               </h3>
             ) : (
@@ -116,8 +117,8 @@ const TimelineCard = ({ item, side, active, animate }) => {
                   <li key={r.title} className="flex gap-3">
                     <span aria-hidden="true" className="w-4 shrink-0 pt-1 font-mono text-cyan-400 md:pt-1.5">{i === 0 ? '○' : '↳'}</span>
                     <div>
-                      <h3 className="text-xl font-bold leading-tight text-white md:text-2xl">{r.title}</h3>
-                      <span className="font-mono text-[11px] uppercase tracking-widest text-white/50">{r.when}</span>
+                      <h3 className="text-xl font-bold leading-tight text-fg md:text-2xl">{r.title}</h3>
+                      <span className="font-mono text-[11px] uppercase tracking-widest text-fg/50">{r.when}</span>
                     </div>
                   </li>
                 ))}
@@ -145,6 +146,7 @@ const TimelineCard = ({ item, side, active, animate }) => {
 
 const ExperienceSection = () => {
   const sectionRef = useRef(null);
+  const { isLight } = useSystem(); // light theme: the plain line only, no 3D cable
   const trackRef = useRef(null);
   const fillRef = useRef(null);
   const headDotRef = useRef(null);
@@ -216,7 +218,7 @@ const ExperienceSection = () => {
   const showRail = wide && !reduced && nearScreen;
 
   return (
-    <section id="experience" ref={sectionRef} className="relative w-full bg-[#0b0a0d] py-24 px-4 overflow-hidden">
+    <section id="experience" ref={sectionRef} className="relative w-full bg-page py-24 px-4 overflow-hidden">
 
       {/* Title */}
       <div className="relative z-10 mb-24 text-center">
@@ -225,7 +227,7 @@ const ExperienceSection = () => {
           <h2 className="text-sm font-bold tracking-[0.5em] text-gray-500 uppercase mb-4">The Journey</h2>
         </BlurReveal>
         <BlurReveal delay={0.2}>
-          <div className="text-4xl md:text-6xl font-black text-white uppercase tracking-tighter">
+          <div className="text-4xl md:text-6xl font-black text-fg uppercase tracking-tighter">
             Experience <span className="text-neutral-700">& Education</span>
           </div>
         </BlurReveal>
@@ -241,7 +243,7 @@ const ExperienceSection = () => {
         <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-1 bg-neutral-900 transform md:-translate-x-1/2 rounded-full"></div>
 
         {/* --- 3D CABLE (desktop, lazy, pauses off screen) --- */}
-        {showRail && (
+        {showRail && !isLight && (
           <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-1/2 top-0 z-[5] w-48 -translate-x-1/2">
             <RailBoundary>
               <Suspense fallback={null}>
@@ -257,7 +259,7 @@ const ExperienceSection = () => {
           className="absolute left-4 md:left-1/2 top-0 w-1 bg-cyan-500 shadow-[0_0_15px_rgba(6,182,212,0.8)] transform md:-translate-x-1/2 rounded-full z-0"
           style={{ height: 0 }}
         >
-          <div ref={headDotRef} className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-[0_0_20px_rgba(255,255,255,1)]"></div>
+          <div ref={headDotRef} className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2 w-4 h-4 bg-fg rounded-full shadow-[0_0_20px_rgba(255,255,255,1)]"></div>
         </div>
 
         </div>{/* /rail-fade */}
@@ -278,7 +280,7 @@ const ExperienceSection = () => {
                 <div className="absolute left-4 md:left-1/2 z-10 -translate-x-1/2 flex items-center justify-center">
                   <div
                     ref={(el) => { dotRefs.current[index] = el; }}
-                    className={`h-4 w-4 rounded-full border-2 transition-all duration-500 ${active[index] ? 'bg-black border-cyan-500 shadow-[0_0_10px_cyan] scale-125' : 'bg-black border-neutral-800'}`}
+                    className={`h-4 w-4 rounded-full border-2 transition-all duration-500 ${active[index] ? 'bg-void border-cyan-500 shadow-[0_0_10px_cyan] scale-125' : 'bg-void border-neutral-800'}`}
                   ></div>
                 </div>
 

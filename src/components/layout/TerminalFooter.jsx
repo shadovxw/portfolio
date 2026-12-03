@@ -43,10 +43,10 @@ const TerminalFooter = () => {
   };
 
   return (
-    <footer className="w-full bg-black border-t border-white/10 p-6 font-mono md:px-20">
-      <div className="max-w-4xl mx-auto bg-neutral-900/50 rounded-lg border border-white/5 overflow-hidden shadow-2xl">
+    <footer className="w-full bg-void border-t border-fg/10 p-6 font-mono md:px-20">
+      <div className="max-w-4xl mx-auto bg-neutral-900/50 rounded-lg border border-fg/5 overflow-hidden shadow-2xl">
         {/* Terminal Header */}
-        <div className="bg-neutral-800 px-4 py-2 flex items-center justify-between border-b border-white/5">
+        <div className="bg-neutral-800 px-4 py-2 flex items-center justify-between border-b border-fg/5">
           <div className="flex gap-1.5">
             <div className="w-2.5 h-2.5 rounded-full bg-red-500/50" />
             <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/50" />
@@ -59,7 +59,7 @@ const TerminalFooter = () => {
         <div ref={scrollRef} data-lenis-prevent className="h-48 overflow-y-auto overscroll-contain p-4 text-[12px] space-y-1 custom-scrollbar">
           {history.map((line, i) => (
             <div key={i} className={`${
-              line.type === 'user' ? 'text-white' : 
+              line.type === 'user' ? 'text-fg' : 
               line.type === 'error' ? 'text-red-400' : 
               'text-cyan-400/80'
             }`}>
@@ -69,7 +69,7 @@ const TerminalFooter = () => {
         </div>
 
         {/* Input Area */}
-        <div className="flex items-center gap-2 p-4 bg-black/20 border-t border-white/5">
+        <div className="flex items-center gap-2 p-4 bg-void/20 border-t border-fg/5">
           <span className="text-cyan-500 font-bold">{`>>`}</span>
           <input 
             type="text"
@@ -78,7 +78,7 @@ const TerminalFooter = () => {
             onKeyDown={handleCommand}
             onMouseEnter={() => playHover()}
             placeholder="ENTER COMMAND..."
-            className="bg-transparent border-none outline-none text-white text-[12px] w-full placeholder:text-neutral-700"
+            className="bg-transparent border-none outline-none text-fg text-[12px] w-full placeholder:text-neutral-700"
           />
         </div>
       </div>

@@ -3,6 +3,7 @@ import StageTag from '../story/StageTag';
 import TextReveal from '../effects/TextReveal';
 import React, { useRef, useEffect, useState, lazy, Suspense } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import { useSystem } from '../../hooks/useSystem';
 
 // Lazy-loaded: PulsingCore pulls in three.js + @react-three/fiber/drei.
 // It lives below the fold, so we keep that weight off the initial bundle.
@@ -21,6 +22,7 @@ const BG_TEXT = "DEVELOPER ENGINEER ARCHITECT";
 const ProfileHeaderSection = () => {
   // Mount the heavy Spline scene only when it is about to be seen (and never on phones, where the box is display:none)
   const coreRef = useRef(null);
+  const { isLight } = useSystem(); // light theme: skip the 3D scene entirely
   const [coreNear, setCoreNear] = useState(false);
 
   // --- Profile entrance (border, knot, background text), all driven by scroll position ---
@@ -49,11 +51,11 @@ const ProfileHeaderSection = () => {
   }, []);
 
   return (
-    <section ref={sectionRef} className="relative w-full h-[60vh] min-h-[500px] bg-[#0b0a0d] flex items-center overflow-visible">
-      <div className="absolute top-1/2 -translate-y-1/2 left-0 w-full opacity-10 pointer-events-none select-none z-0">
+    <section ref={sectionRef} className="relative w-full h-[60vh] min-h-[500px] bg-page flex items-center overflow-visible">
+      <div className="absolute top-1/2 -translate-y-1/2 left-0 w-full opacity-10 light:opacity-[0.045] pointer-events-none select-none z-0">
         <motion.div style={{ x: reduce ? 0 : bgX }}>
           <BlurReveal delay={0.2}>
-            <span className="text-[12rem] md:text-[20rem] font-black leading-none text-white whitespace-nowrap">
+            <span className="text-[12rem] md:text-[20rem] font-black leading-none text-fg whitespace-nowrap">
               {BG_TEXT}
             </span>
           </BlurReveal>
@@ -78,7 +80,7 @@ const ProfileHeaderSection = () => {
                 </h2>
               </BlurReveal>
               <BlurReveal delay={0.2}>
-                <h3 className="text-3xl md:text-6xl font-black text-white uppercase leading-none md:leading-tight">
+                <h3 className="text-3xl md:text-6xl font-black text-fg uppercase leading-none md:leading-tight">
                   {MAIN_HEADING_LINE_1} <br /> {MAIN_HEADING_LINE_2}
                 </h3>
               </BlurReveal>
@@ -96,7 +98,7 @@ const ProfileHeaderSection = () => {
               className="h-full w-full"
               style={reduce ? undefined : { scale: coreScale, rotate: coreRotate, y: coreY, opacity: coreOpacity }}
             >
-              {coreNear && (
+              {coreNear && !isLight && (
                 <Suspense fallback={null}>
                   <PulsingCore />
                 </Suspense>
@@ -228,7 +230,7 @@ const HorizontalCardsSection = () => {
         : { position: 'absolute', top: 0, left: 0, width: '100%', height: '100vh' };
 
   return (
-    <section ref={sectionRef} className="relative w-full bg-[#0b0a0d]" style={{ height: sectionHeight ?? '200vh', marginBottom: -tail }}>
+    <section ref={sectionRef} className="relative w-full bg-page" style={{ height: sectionHeight ?? '200vh', marginBottom: -tail }}>
       <div style={containerStyle} className="z-10 flex items-center overflow-hidden">
         {/* pl: card 1 lines up with the page margin. pr: the last card can come to rest near the middle of the screen. */}
         <div ref={trackRef} className="flex items-stretch gap-4 pl-6 pr-[20vw] will-change-transform md:gap-12 md:pl-20">
@@ -240,7 +242,7 @@ const HorizontalCardsSection = () => {
             >
               <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-cyan-500/70 via-cyan-500/20 to-transparent" />
               <div className="mb-4 text-5xl font-black text-neutral-800 md:mb-8 md:text-8xl">{card.index}</div>
-              <h4 className="mb-3 text-2xl font-bold text-white md:mb-6 md:text-4xl">{card.title}</h4>
+              <h4 className="mb-3 text-2xl font-bold text-fg md:mb-6 md:text-4xl">{card.title}</h4>
               <p className="text-sm leading-relaxed text-gray-400 md:text-xl">{card.description}</p>
 
               {card.skills && (

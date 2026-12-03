@@ -18,7 +18,7 @@ const ConstructionPage = () => {
   };
 
   return (
-    <div className="relative w-full h-screen bg-black overflow-hidden flex flex-col items-center justify-center p-6 text-center">
+    <div className="relative w-full h-screen bg-void overflow-hidden flex flex-col items-center justify-center p-6 text-center">
       <TopNav />
       
       {/* BACKGROUND ELEMENTS (Decorative) */}
@@ -34,12 +34,12 @@ const ConstructionPage = () => {
       </div>
 
       {/* MAIN CONTENT CARD */}
-      <div className="construction-panel relative z-10 max-w-2xl w-full bg-neutral-900/50 border border-white/10 backdrop-blur-sm p-12 rounded-2xl flex flex-col items-center shadow-2xl shadow-cyan-900/20">
+      <div className="construction-panel relative z-10 max-w-2xl w-full bg-neutral-900/50 border border-fg/10 backdrop-blur-sm p-12 rounded-2xl flex flex-col items-center shadow-2xl shadow-cyan-900/20">
         
         {/* Animated Icon */}
         <div className="relative mb-8">
             <div className="absolute inset-0 bg-cyan-500 blur-xl opacity-20 animate-pulse" />
-            <div className="relative w-20 h-20 bg-black border border-cyan-500/50 rounded-full flex items-center justify-center text-cyan-400">
+            <div className="relative w-20 h-20 bg-void border border-cyan-500/50 rounded-full flex items-center justify-center text-cyan-400">
                 <Hammer size={32} className="animate-bounce" />
             </div>
             {/* Spinning ring */}
@@ -47,7 +47,7 @@ const ConstructionPage = () => {
         </div>
 
         {/* Text Content */}
-        <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase mb-4">
+        <h1 className="text-4xl md:text-5xl font-black text-fg tracking-tighter uppercase mb-4">
             System <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">Under Construction</span>
         </h1>
         
@@ -56,7 +56,7 @@ const ConstructionPage = () => {
         </p>
 
         {/* Fake Terminal Logs */}
-        <div className="w-full bg-black/80 border border-white/5 rounded-lg p-4 font-mono text-xs text-left mb-8 h-32 overflow-hidden flex flex-col justify-end">
+        <div className="w-full bg-void/80 border border-fg/5 rounded-lg p-4 font-mono text-xs text-left mb-8 h-32 overflow-hidden flex flex-col justify-end">
             <div className="text-gray-600">Initializing build sequence...</div>
             <div className="text-gray-600">Loading assets/images... <span className="text-green-500">DONE</span></div>
             <div className="text-gray-600">Compiling gallery components... <span className="text-green-500">DONE</span></div>
@@ -67,7 +67,7 @@ const ConstructionPage = () => {
         {/* Action Button */}
         <button 
             onClick={returnToBase}
-            className="group relative px-8 py-3 bg-white text-black font-bold uppercase tracking-widest text-xs hover:bg-cyan-400 transition-all duration-300 flex items-center gap-2"
+            className="group relative px-8 py-3 bg-fg text-void font-bold uppercase tracking-widest text-xs hover:bg-cyan-400 transition-all duration-300 flex items-center gap-2"
         >
             <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
             Return to Base

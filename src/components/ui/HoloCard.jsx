@@ -85,7 +85,7 @@ const HoloCard = ({ children, className = "", glow = false, maxTilt = 15 }) => {
       />
       
       {/* 3. Border Glow (Optional Cyan Outline) */}
-      <div className={`absolute inset-0 z-0 rounded-xl transition-all duration-300 border border-white/5 ${isHovering ? 'border-cyan-500/50 shadow-[0_0_20px_rgba(6,182,212,0.15)]' : ''}`} />
+      <div className={`absolute inset-0 z-0 rounded-xl transition-all duration-300 border ${isHovering ? 'border-cyan-500/50 shadow-[0_0_20px_rgba(6,182,212,0.15)] light:shadow-none' : 'border-fg/5'}`} />
 
     </div>
   );

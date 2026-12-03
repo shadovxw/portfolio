@@ -54,7 +54,7 @@ const GlowCursor = () => {
     >
       {/* 1. The Main Dot */}
       <div
-        className={`absolute -translate-x-1/2 -translate-y-1/2 bg-white rounded-full transition-all duration-300 ease-out
+        className={`absolute -translate-x-1/2 -translate-y-1/2 bg-fg rounded-full transition-all duration-300 ease-out
             ${isClickable ? 'w-4 h-4' : 'w-2 h-2'}
         `}
       />
