@@ -7,7 +7,7 @@ import { shouldAutoRebuild, markAutoRebuild } from '../../utils/swarmOnce';
 // How it works
 //  - collectLayers() walks the page and picks the pieces to build: text blocks, boxes (cards, chips, buttons),
 //    media and canvases. Each piece is hidden with a data attribute (see index.css) and listed in document order.
-//  - Agents (small coloured cursors with a tag) each claim the next visible piece, fly to it, and reveal it:
+//  - Agents (small coloured tags) each claim the next visible piece, fly to it, and reveal it:
 //    text is "typed" left to right, boxes are dragged out, media wipes in. Size labels show while they work.
 //  - Only what is on screen gets built. Tour mode scrolls the page for you; scrolling by hand works too.
 //  - Nothing is cloned or changed permanently: exiting removes every attribute and inline effect it added.
@@ -142,8 +142,7 @@ const createEngine = ({ opts, onStats, onStatus }) => {
     const el = document.createElement('div');
     el.style.cssText = 'position:absolute;left:0;top:0;will-change:transform;transition:opacity .35s;';
     el.innerHTML =
-      `<svg width="16" height="16" viewBox="0 0 16 16" style="display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))"><path d="M1 1l5.2 13 1.9-5.3L13.4 7z" fill="${color}" stroke="#0b0a0d" stroke-width="1"/></svg>` +
-      `<span style="position:absolute;left:13px;top:12px;padding:0 6px;border-radius:6px;background:${color};color:#0b0a0d;font:700 10px/16px ui-monospace,monospace;white-space:nowrap">A${i + 1}</span>`;
+      `<span style="display:none;position:absolute;left:0;top:0;padding:0 6px;border-radius:6px;background:${color};color:#0b0a0d;font:700 10px/16px ui-monospace,monospace;white-space:nowrap">A${i + 1}</span>`;
     const box = document.createElement('div');
     box.style.cssText = `position:absolute;display:none;border:1.5px solid ${color};background:${color}18;border-radius:2px;`;
     const label = document.createElement('div');
@@ -303,21 +302,10 @@ const createEngine = ({ opts, onStats, onStatus }) => {
     a.state = 'work';
     const verb = { text: 'typing', box: 'placing', media: 'importing', scene: 'rendering' }[l.kind];
     a.tagEl.textContent = `A${a.id} · ${verb}`;
-    a.box.style.display = 'block';
-    a.label.style.display = 'block';
-  };
-
-  // a brief outline pulse where a piece just landed
-  const flash = (a, r) => {
-    const f = document.createElement('div');
-    f.style.cssText = `position:absolute;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border:1.5px solid ${a.color};border-radius:3px;`;
-    host.appendChild(f);
-    const an = f.animate([{ opacity: 0.9, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.035)' }], { duration: 420, easing: 'ease-out' });
-    an.onfinish = () => f.remove();
+    // the outline box and size label stay hidden
   };
 
   const finishWork = (a) => {
-    if (a.layer.el.isConnected) flash(a, a.layer.el.getBoundingClientRect());
     a.tagEl.textContent = `A${a.id}`;
     a.layer.done = true;
     a.layer.claimed = false;
