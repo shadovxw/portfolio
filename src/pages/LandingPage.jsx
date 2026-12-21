@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import { useOutletContext, useLocation, useNavigationType } from 'react-router-dom';
 import TopNav from '../components/layout/TopNav';
 import ProjectSection from '../components/sections/ProjectSection';
@@ -8,6 +8,9 @@ import Footer from '../components/layout/Footer';
 import HyperText from '../components/effects/HyperText';
 import heroImage from '../assets/hero.webp'; // 105 KB vs 240 KB for the old hero.jpg
 import resumeFile from '../assets/resume.pdf';
+
+// react-pdf + the PDF worker only download when the resume is opened
+const ResumeModal = lazy(() => import('../components/ui/ResumeModal'));
 import VelocityWrapper from '../components/layout/VelocityWrapper';
 import VelocityMarquee from '../components/effects/VelocityMarquee';
 import FlickeringHeadline from '../components/effects/FlickeringHeadline';
@@ -20,6 +23,7 @@ import { useSystem } from '../hooks/useSystem';
 const LandingPage = () => {
   const { enableIntro } = useOutletContext();
   const { isLight } = useSystem(); // light theme: no grain, glitch, spotlight or glows in the hero
+  const [resumeOpen, setResumeOpen] = useState(false);
   const [showLandingContent, setShowLandingContent] = useState(!enableIntro);
   const [introFinished, setIntroFinished] = useState(!enableIntro);
   const location = useLocation();
@@ -288,6 +292,12 @@ const LandingPage = () => {
                   href={resumeFile}
                   download="Vrishank_Warrier_Resume.pdf"
                   aria-describedby="resume-tip"
+                  // open the viewer; ctrl/cmd/middle-click still fall through to the normal download link
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                    e.preventDefault();
+                    setResumeOpen(true);
+                  }}
                   className="inline-flex h-11 items-center px-8 rounded-md border border-fg/30 text-fg font-mono text-[13px] font-bold uppercase tracking-[0.2em] transition-colors hover:border-cyan-400 hover:text-cyan-400"
                 >
                   Resume
@@ -298,7 +308,7 @@ const LandingPage = () => {
                   role="tooltip"
                   className="pointer-events-none absolute bottom-full left-1/2 mb-3 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md border border-cyan-500/30 bg-page/95 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-200 opacity-0 shadow-lg shadow-void/50 transition-all duration-200 group-hover/resume:translate-y-0 group-hover/resume:opacity-100 group-focus-within/resume:translate-y-0 group-focus-within/resume:opacity-100"
                 >
-                  Click to download resume
+                  Click to view resume
                 </span>
               </span>
             </div>
@@ -340,6 +350,12 @@ const LandingPage = () => {
           <Footer />
         </div>
       </div>
+
+      {resumeOpen && (
+        <Suspense fallback={null}>
+          <ResumeModal onClose={() => setResumeOpen(false)} />
+        </Suspense>
+      )}
 
     </div>
   );
