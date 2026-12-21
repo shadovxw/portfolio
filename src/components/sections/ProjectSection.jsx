@@ -177,12 +177,12 @@ const ProjectSection = () => {
 
                   <div className="mt-auto flex flex-wrap gap-3">
                     {proj.github !== "#" && (
-                      <a href={proj.github} target="_blank" rel="noopener noreferrer" onClick={() => playClick()} className="flex items-center gap-2 px-4 py-2 bg-fg/5 border border-fg/10 rounded-lg text-xs font-bold uppercase tracking-wider text-fg hover:bg-fg hover:text-void transition-all">
+                      <a href={proj.github} target="_blank" rel="noopener noreferrer" onClick={() => playClick()} className="flex items-center gap-2 px-4 py-2 bg-fg/5 rounded-lg text-xs font-bold uppercase tracking-wider text-fg hover:bg-fg hover:text-void transition-all">
                         <Github size={14} /> GitHub
                       </a>
                     )}
                     {proj.website !== "#" && (
-                      <a href={proj.website} target="_blank" rel="noopener noreferrer" onClick={() => playClick()} className="flex items-center gap-2 px-4 py-2 bg-cyan-500/10 border border-cyan-500/20 rounded-lg text-xs font-bold uppercase tracking-wider text-cyan-400 hover:bg-cyan-500 hover:text-fg transition-all">
+                      <a href={proj.website} target="_blank" rel="noopener noreferrer" onClick={() => playClick()} className="flex items-center gap-2 px-4 py-2 bg-cyan-500/10 rounded-lg text-xs font-bold uppercase tracking-wider text-cyan-400 hover:bg-cyan-500 hover:text-fg transition-all">
                         <ExternalLink size={14} /> Live Demo
                       </a>
                     )}
