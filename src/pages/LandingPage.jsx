@@ -11,6 +11,8 @@ import resumeFile from '../assets/resume.pdf';
 
 // react-pdf + the PDF worker only download when the resume is opened
 const ResumeModal = lazy(() => import('../components/ui/ResumeModal'));
+// the hero painting as particles (three.js loads in the background; the plain image shows until it is ready)
+const HeroParticles = lazy(() => import('../components/effects/HeroParticles'));
 import VelocityWrapper from '../components/layout/VelocityWrapper';
 import VelocityMarquee from '../components/effects/VelocityMarquee';
 import FlickeringHeadline from '../components/effects/FlickeringHeadline';
@@ -24,6 +26,7 @@ const LandingPage = () => {
   const { enableIntro } = useOutletContext();
   const { isLight } = useSystem(); // light theme: no grain, glitch, spotlight or glows in the hero
   const [resumeOpen, setResumeOpen] = useState(false);
+  const [particlesReady, setParticlesReady] = useState(false);
   const [showLandingContent, setShowLandingContent] = useState(!enableIntro);
   const [introFinished, setIntroFinished] = useState(!enableIntro);
   const location = useLocation();
@@ -198,10 +201,12 @@ const LandingPage = () => {
               alt="Background"
               fetchPriority="high"
               decoding="async"
-              className="hero-img w-full h-full object-cover object-center filter grayscale contrast-[1.6] brightness-[0.9] light:contrast-100 light:brightness-110" // crushed greys: background strokes go black, face stays lit
+              // crushed greys: background strokes go black, face stays lit
+              className={`hero-img w-full h-full object-cover object-center transition-opacity duration-1000 filter grayscale contrast-[1.6] brightness-[0.9] light:contrast-100 light:brightness-110`}
+              style={particlesReady ? { opacity: 0 } : undefined} // the particles replace the painting in both themes
             />
             {/* Spotlight: the same painting, brighter, revealed only under the cursor */}
-            {!isLight && (
+            {!isLight && !particlesReady && (
               <img
                 src={heroImage}
                 alt=""
@@ -210,6 +215,15 @@ const LandingPage = () => {
                 style={{ opacity: 'var(--spot)', WebkitMaskImage: spotMask, maskImage: spotMask }}
               />
             )}
+            {/* Particle version of the painting: portrait + dust. Remounts when the theme changes. */}
+            <Suspense fallback={null}>
+              <HeroParticles
+                key={isLight ? 'light' : 'dark'}
+                light={isLight}
+                onReady={() => setParticlesReady(true)}
+                onFail={() => setParticlesReady(false)}
+              />
+            </Suspense>
           </div>
           {glitch && <div className="hero-glitch-band" />}
         </div>
