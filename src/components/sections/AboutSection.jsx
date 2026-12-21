@@ -238,9 +238,8 @@ const HorizontalCardsSection = () => {
             <article
               key={card.index}
               ref={(el) => { cardRefs.current[i] = el; }}
-              className="relative w-[82vw] shrink-0 overflow-hidden rounded-2xl border border-cyan-500/20 bg-neutral-950 p-6 transition-colors duration-500 hover:border-cyan-500/50 md:w-[720px] md:p-12"
+              className="relative w-[82vw] shrink-0 overflow-hidden rounded-none bg-neutral-950 p-6 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9),0_0_36px_-14px_rgba(255,255,255,0.10)] transition-shadow duration-500 hover:shadow-[0_18px_44px_-16px_rgba(0,0,0,1),0_0_48px_-10px_rgba(6,182,212,0.35)] md:w-[720px] md:p-12"
             >
-              <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-cyan-500/70 via-cyan-500/20 to-transparent" />
               <div className="mb-4 text-5xl font-black text-neutral-800 md:mb-8 md:text-8xl">{card.index}</div>
               <h4 className="mb-3 text-2xl font-bold text-fg md:mb-6 md:text-4xl">{card.title}</h4>
               <p className="text-sm leading-relaxed text-gray-400 md:text-xl">{card.description}</p>

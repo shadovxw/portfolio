@@ -79,12 +79,12 @@ const TimelineCard = ({ item, side, active, animate }) => {
       <motion.div
         style={animate ? { rotateY, x, opacity, transformOrigin: side > 0 ? 'right center' : 'left center' } : undefined}
       >
-        <HoloCard maxTilt={4} className="rounded-xl">
+        <HoloCard maxTilt={4} bordered={false} className="rounded-xl">
           <div
-            className={`rounded-xl border bg-void/50 p-8 backdrop-blur-sm transition-all duration-700 ${
+            className={`rounded-none bg-void/50 p-8 backdrop-blur-sm transition-all duration-700 ${
               active
-                ? 'border-cyan-500/60 shadow-[0_0_40px_-10px_rgba(6,182,212,0.45)]'
-                : 'border-fg/10'
+                ? 'shadow-[0_18px_44px_-16px_rgba(0,0,0,1),0_0_48px_-10px_rgba(6,182,212,0.4)]'
+                : 'shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9),0_0_36px_-14px_rgba(255,255,255,0.10)]'
             }`}
           >
             <div className="mb-5 flex items-center justify-between gap-4">
