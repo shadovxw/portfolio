@@ -192,13 +192,13 @@ const LandingPage = () => {
 
         {/* Background Image (Static, Clean) */}
         <div className={`absolute inset-0 z-0 ${glitch ? 'hero-glitch' : ''}`}>
-          <div className={`relative w-full h-full transition-transform duration-[20s] ease-linear transform ${showLandingContent ? 'scale-110' : 'scale-100'}`}>
+          <div className={`relative w-full h-full light:bg-page transition-transform duration-[20s] ease-linear transform ${showLandingContent ? 'scale-110' : 'scale-100'}`}>
             <img
               src={heroImage}
               alt="Background"
               fetchPriority="high"
               decoding="async"
-              className="w-full h-full object-cover object-center filter grayscale contrast-[1.6] brightness-[0.9] light:contrast-100 light:brightness-110" // crushed greys: background strokes go black, face stays lit
+              className="hero-img w-full h-full object-cover object-center filter grayscale contrast-[1.6] brightness-[0.9] light:contrast-100 light:brightness-110" // crushed greys: background strokes go black, face stays lit
             />
             {/* Spotlight: the same painting, brighter, revealed only under the cursor */}
             {!isLight && (

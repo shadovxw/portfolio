@@ -739,6 +739,18 @@ html[data-theme="light"] [class*="shadow-[0_18px_40px"]:hover {
   box-shadow: 0 20px 46px -14px rgb(37 99 235 / 0.34), 0 4px 14px -5px rgb(15 23 42 / 0.10);
 }
 
+/* Light hero: the painting is "inked" onto the page (multiply makes its white areas see-through, the wrapper
+   behind it is the page colour) and fades out toward the name on the left and the bottom edge. */
+html[data-theme="light"] .hero-img {
+  filter: grayscale(1) contrast(1.15) brightness(1.05);
+  mix-blend-mode: multiply;
+  opacity: 0.9;
+  -webkit-mask-image: linear-gradient(to left, #000 40%, transparent 85%), linear-gradient(to top, transparent, #000 25%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to left, #000 40%, transparent 85%), linear-gradient(to top, transparent, #000 25%);
+  mask-composite: intersect;
+}
+
 /* Story rail sits over the painted hero: firmer text and a soft halo keep it readable on the light theme (no backing panel) */
 html[data-theme="light"] .story-rail { text-shadow: 0 0 5px var(--color-void), 0 0 10px var(--color-void); }
 html[data-theme="light"] .story-rail [class*="text-fg/"] { color: color-mix(in srgb, var(--color-fg) 78%, transparent); }
