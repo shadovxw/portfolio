@@ -164,8 +164,6 @@ const LandingPage = () => {
   return (
     <div className="relative w-full bg-void text-fg font-sans overflow-x-hidden">
 
-      {!isLight && <div className="bg-noise"></div>}
-
       <TopNav show={showLandingContent} />
       <StoryRail show={showLandingContent} />
 

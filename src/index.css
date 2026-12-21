@@ -10,7 +10,7 @@
      html[data-theme="light"] below overrides them. Plain @theme (not inline) so the overrides apply. */
   --color-fg: #fff;      /* main text, and white-ish tints like bg-fg/5 */
   --color-void: #000;    /* deepest background, and text on bright buttons */
-  --color-page: #0b0a0d; /* section background */
+  --color-page: #050505; /* section background: neutral matte black */
 }
 
 /* Not a Tailwind color (no utility uses it, so it lives outside @theme): the neon cyan that
@@ -368,53 +368,6 @@ html {
 
 /* Consolidated bg-noise below */
 
-/* Define the noise animation keyframes */
-@keyframes noiseAnimation {
-  0% {
-    transform: translate(0, 0);
-  }
-
-  10% {
-    transform: translate(-5%, -5%);
-  }
-
-  20% {
-    transform: translate(-10%, 5%);
-  }
-
-  30% {
-    transform: translate(5%, -10%);
-  }
-
-  40% {
-    transform: translate(-5%, 15%);
-  }
-
-  50% {
-    transform: translate(-10%, 5%);
-  }
-
-  60% {
-    transform: translate(15%, 0);
-  }
-
-  70% {
-    transform: translate(0, 10%);
-  }
-
-  80% {
-    transform: translate(-15%, 0);
-  }
-
-  90% {
-    transform: translate(10%, 5%);
-  }
-
-  100% {
-    transform: translate(5%, 0);
-  }
-}
-
 .bg-noise {
   position: fixed;
   top: -50%;
@@ -427,9 +380,7 @@ html {
   opacity: 0.05;
   /* Adjust visibility */
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='1'/%3E%3C/svg%3E");
-
-  /* Apply animation */
-  animation: noiseAnimation 0.2s infinite;
+  /* static grain: no animation */
 }
 
 
