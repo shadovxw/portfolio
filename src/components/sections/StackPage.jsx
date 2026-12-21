@@ -24,9 +24,9 @@ const STACK_DATA = [
     category: "Backend & Systems",
     skills: [
       { name: "Go (Golang)", match: ["Golang"] },
-      { name: "Python", match: [] },
+      { name: "Python", match: ["Python"] },
       { name: "Node.js", match: ["Node", "Node.js"] },
-      { name: "PostgreSQL", match: [] },
+      { name: "PostgreSQL", match: ["PostgreSQL"] },
       { name: "MongoDB", match: ["MongoDB"] },
       { name: "FastAPI", match: [] },
     ]

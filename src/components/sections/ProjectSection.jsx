@@ -5,7 +5,7 @@ import { withViewTransition } from '../../utils/viewTransition';
 import HoloCard from '../ui/HoloCard';
 import BlurReveal from '../effects/BlurReveal';
 import { useSystem } from '../../hooks/useSystem';
-import { Github, ExternalLink, ArrowRight, LayoutGrid, Cloud, AudioLines, Hand, MessageSquare } from 'lucide-react';
+import { Github, ExternalLink, ArrowRight, LayoutGrid, Cloud, AudioLines, Hand, MessageSquare, TerminalSquare } from 'lucide-react';
 
 export const projects = [
   {
@@ -27,18 +27,26 @@ export const projects = [
   {
     title: "WAVE DRIVE",
     category: "Computer Vision & IoT",
-    desc: "A gesture-controlled robotic car powered by a microservices architecture, enabling real-time hand gesture recognition and low-latency command execution over WebSockets and MediaPipe.",
-    tech: ["React.js", "Node.js", "Flask", "MediaPipe", "OpenCV"],
+    desc: "A robotic car you drive with hand gestures. A Raspberry Pi on the car streams its camera over Socket.IO; a Python/Flask microservice runs MediaPipe hand tracking on each frame and maps the gesture to a drive command, and the Node.js backend relays it back to the car's motors in real time. Gesture-to-command mappings can be changed live from a web console, and the site also sells the build kit, with accounts, email verification and Stripe checkout on PostgreSQL. Every service ships as a Docker container.",
+    tech: ["React.js", "Node.js", "Python", "Flask", "MediaPipe", "OpenCV", "Socket.IO", "PostgreSQL", "Raspberry Pi", "Docker"],
     github: "https://github.com/shadovxw/wavedrive/tree/version3",
     website: "https://wavedrive.shadovxw.me"
   },
   {
     title: "BLABLAVERSE",
     category: "Full-Stack Web Application",
-    desc: "A real-time chat application built using the MERN stack, supporting secure authentication, instant messaging, and scalable backend APIs for seamless multi-user communication.",
-    tech: ["MongoDB", "Express", "React", "Node", "Socket.IO"],
-    github: "https://github.com/shadovxw",
+    desc: "A real-time chat app on the MERN stack. One-to-one and group chats run over Socket.IO with typing indicators, read receipts, emoji reactions, and message edits and deletes that sync across every open tab. Group admins can add, remove and promote members. Auth uses JWT cookies, Arcjet guards every route with rate limiting and bot protection, images upload to Cloudinary and welcome emails go out through Resend.",
+    tech: ["MongoDB", "Express", "React", "Node.js", "Socket.IO", "Zustand", "Tailwind CSS", "Cloudinary"],
+    github: "https://github.com/shadovxw/blablaverse",
     website: "https://blablaverse.shadovxw.me"
+  },
+  {
+    title: "DEVDECK",
+    category: "Developer Tools & Desktop App",
+    desc: "A personal developer cockpit that sits alongside VS Code. One click starts any codebase's whole stack, with live logs, resource usage, databases and git across multiple GitHub accounts in one animated desktop app. It runs plugin-based security and build pipelines, builds and pushes Docker images, redeploys remote hosts with rollback, and exposes a read-only MCP connector so Claude Code can see what devdeck sees. A Go server with its own process supervisor drives a React + TypeScript UI, packaged with Wails as a Windows installer.",
+    tech: ["Golang", "React", "TypeScript", "SQLite", "Wails", "Docker", "MCP"],
+    github: "https://github.com/shadovxw/devdeck",
+    website: "#"
   }
 ];
 
@@ -50,6 +58,7 @@ const VISUALS = {
   Echo: { icon: AudioLines, gradient: 'from-blue-500/30 via-sky-700/20', pattern: 'repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-fg) 12%, transparent) 0 3px, transparent 3px 9px)', size: 'auto' },
   'WAVE DRIVE': { icon: Hand, gradient: 'from-emerald-500/25 via-cyan-700/20', pattern: 'radial-gradient(color-mix(in srgb, var(--color-fg) 20%, transparent) 1px, transparent 1px)', size: '14px 14px' },
   BLABLAVERSE: { icon: MessageSquare, gradient: 'from-sky-500/30 via-cyan-700/20', pattern: 'repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-fg) 6%, transparent) 0 1px, transparent 1px 10px)', size: 'auto' },
+  DEVDECK: { icon: TerminalSquare, gradient: 'from-violet-500/25 via-cyan-700/20', pattern: GRID, size: '32px 32px' },
 };
 
 const FADE_MASK = 'radial-gradient(ellipse at center, #000 30%, transparent 85%)';
@@ -121,11 +130,13 @@ const ProjectSection = () => {
         {/* --- PROJECTS: first one is the full-width feature card --- */}
         {projects.map((proj, index) => {
           const featured = index === 0;
+          // a card left alone on the last row of three gets the wide layout instead
+          const wide = featured || (index === projects.length - 1 && (projects.length - 1) % 3 === 1);
 
           return (
             <BlurReveal
               key={proj.title}
-              className={`h-full ${featured ? 'md:col-span-3' : ''}`}
+              className={`h-full ${wide ? 'md:col-span-3' : ''}`}
               delay={featured ? 0.1 : 0.15 + index * 0.07}
               blur={4}
               y={16}
@@ -133,16 +144,16 @@ const ProjectSection = () => {
             >
             <HoloCard
               bordered={false}
-              maxTilt={featured ? 2 : 4}
+              maxTilt={wide ? 2 : 4}
               className="w-full h-full bg-neutral-900/40 rounded-none overflow-hidden group shadow-[0_0_0_0_transparent,0_18px_40px_-18px_rgba(0,0,0,0.9),0_0_36px_-14px_rgba(255,255,255,0.10)] transition-[background-color,box-shadow] duration-500 hover:bg-neutral-900/80 hover:shadow-[0_18px_44px_-16px_rgba(0,0,0,1),0_0_48px_-10px_rgba(6,182,212,0.35)]"
             >
-              <article id={projectAnchor(proj.title)} className={`flex h-full scroll-mt-32 flex-col ${featured ? 'md:flex-row' : ''}`}>
+              <article id={projectAnchor(proj.title)} className={`flex h-full scroll-mt-32 flex-col ${wide ? 'md:flex-row' : ''}`}>
                 <ProjectVisual
                   proj={proj}
-                  className={featured ? 'h-44 md:h-auto md:w-2/5 md:min-h-[340px]' : 'h-40'}
+                  className={wide ? 'h-44 md:h-auto md:w-2/5 md:min-h-[340px]' : 'h-40'}
                 />
 
-                <div className={`flex flex-1 flex-col p-6 ${featured ? 'md:p-10' : 'md:p-7'}`}>
+                <div className={`flex flex-1 flex-col p-6 ${wide ? 'md:p-10' : 'md:p-7'}`}>
                   {/* Header */}
                   <div className="flex items-start justify-between gap-4 mb-5">
                     <span className="text-[10px] font-mono text-cyan-500/80 tracking-widest uppercase py-1 border-b border-cyan-500/30">
@@ -159,7 +170,7 @@ const ProjectSection = () => {
                     </span>
                   )}
 
-                  <h4 className={`font-black uppercase tracking-tighter text-fg transition-colors duration-500 group-hover:text-cyan-400 mb-4 ${featured ? 'text-3xl lg:text-5xl' : 'text-2xl lg:text-3xl'}`}>
+                  <h4 className={`font-black uppercase tracking-tighter text-fg transition-colors duration-500 group-hover:text-cyan-400 mb-4 ${wide ? 'text-3xl lg:text-5xl' : 'text-2xl lg:text-3xl'}`}>
                     {proj.title}
                   </h4>
 
