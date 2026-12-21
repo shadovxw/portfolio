@@ -279,7 +279,7 @@ const LandingPage = () => {
             <div className={`flex flex-wrap items-center gap-3 transition-all duration-1000 delay-[900ms] ${showLandingContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
               <a
                 href="#projects"
-                className="inline-flex h-11 items-center px-8 rounded-full bg-fg text-void font-mono text-[13px] font-bold uppercase tracking-[0.2em] transition-colors hover:bg-cyan-400"
+                className="inline-flex h-11 items-center px-8 rounded-md bg-fg text-void font-mono text-[13px] font-bold uppercase tracking-[0.2em] transition-colors hover:bg-cyan-400"
               >
                 View projects
               </a>
@@ -288,7 +288,7 @@ const LandingPage = () => {
                   href={resumeFile}
                   download="Vrishank_Warrier_Resume.pdf"
                   aria-describedby="resume-tip"
-                  className="inline-flex h-11 items-center px-8 rounded-full border border-fg/30 text-fg font-mono text-[13px] font-bold uppercase tracking-[0.2em] transition-colors hover:border-cyan-400 hover:text-cyan-400"
+                  className="inline-flex h-11 items-center px-8 rounded-md border border-fg/30 text-fg font-mono text-[13px] font-bold uppercase tracking-[0.2em] transition-colors hover:border-cyan-400 hover:text-cyan-400"
                 >
                   Resume
                 </a>
