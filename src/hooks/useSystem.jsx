@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { flushSync } from 'react-dom';
 import { sfx } from '../utils/sfx';
 import { THEME_TOGGLE } from '../utils/features';
@@ -17,8 +17,6 @@ if (!THEME_TOGGLE && readTheme() === 'light') {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS.cyber);
   try { localStorage.removeItem(THEME_KEY); } catch { /* storage blocked */ }
 }
-// The transition engine (GSAP Physics2D, d3-delaunay, modern-screenshot) loads only when first needed.
-const loadThemeFx = () => import('../utils/themeTransition');
 
 export const SystemProvider = ({ children }) => {
   const [matrixMode, setMatrixMode] = useState(false);
@@ -34,7 +32,7 @@ export const SystemProvider = ({ children }) => {
     setThemeState(value);
   }, []);
 
-  // Reduced motion (or no shatter engine): a calm crossfade through the View Transitions API
+  // A calm crossfade through the View Transitions API
   // (see html[data-vt="theme"] in index.css). flushSync renders the new theme inside the snapshot callback.
   const crossfadeTo = useCallback((next) => {
     if (!document.startViewTransition) { setTheme(next); return; }
@@ -46,35 +44,10 @@ export const SystemProvider = ({ children }) => {
     transition.finished.then(clear, clear);
   }, [setTheme]);
 
-  // The toggle. `origin` is where it was triggered ({ x, y }): the glass breaks from there, both ways
-  // (utils/themeTransition.js). The colour overlay's hue is baked into the cyberpunk screenshot.
-  const busy = useRef(false);
-  const matrixRef = useRef(matrixMode);
-  useEffect(() => { matrixRef.current = matrixMode; }, [matrixMode]);
-  const toggleTheme = useCallback(async (origin) => {
-    if (busy.current) return; // one transition at a time; extra clicks are ignored
-    const next = readTheme() === 'light' ? 'cyber' : 'light';
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { crossfadeTo(next); return; }
-    busy.current = true;
-    const x = origin?.x ?? window.innerWidth / 2;
-    const y = origin?.y ?? window.innerHeight / 2;
-    const apply = () => flushSync(() => setTheme(next));
-    try {
-      const fx = await loadThemeFx();
-      await fx.shatter({ x, y, apply, hue: next === 'light' ? (matrixRef.current ? 280 : 90) : 0 });
-    } catch (err) {
-      console.error('theme transition failed', err);
-      if (readTheme() !== next) setTheme(next);
-    } finally {
-      busy.current = false;
-    }
-  }, [setTheme, crossfadeTo]);
-
-  // Hovering the toggle starts the screenshot of the current page, so it's ready by the click.
-  const prewarmTheme = useCallback(() => {
-    if (busy.current) return;
-    loadThemeFx().then((fx) => fx.prewarm()).catch(() => {});
-  }, []);
+  // The toggle: a calm crossfade between the two themes (see html[data-vt="theme"] in index.css).
+  const toggleTheme = useCallback(() => {
+    crossfadeTo(readTheme() === 'light' ? 'cyber' : 'light');
+  }, [crossfadeTo]);
 
   // Audio: see utils/sfx.js (loads after the first click/key, respects the mute toggle)
   const [muted, setMuted] = useState(sfx.muted);
@@ -92,6 +65,18 @@ export const SystemProvider = ({ children }) => {
       
       // console.log("Typing Buffer:", buffer); 
 
+      // Type "light" or "dark" anywhere (not while typing in a field) to switch theme. Dark is the default.
+      const t = e.target;
+      const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+      if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const want = buffer.endsWith('light') ? 'light' : buffer.endsWith('dark') ? 'cyber' : null;
+        if (want) {
+          buffer = "";
+          if (readTheme() !== want) crossfadeTo(want);
+          return;
+        }
+      }
+
       if (buffer === "matrix") {
           if (readTheme() === 'light') { buffer = ""; return; } // cyberpunk-only easter egg
           console.log("MATRIX MODE ACTIVATED");
@@ -103,10 +88,10 @@ export const SystemProvider = ({ children }) => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [crossfadeTo]);
 
   return (
-    <SystemContext.Provider value={{ matrixMode, setMatrixMode, playHover, playClick, muted, toggleSound, theme, setTheme, toggleTheme, prewarmTheme, isLight: theme === 'light' }}>
+    <SystemContext.Provider value={{ matrixMode, setMatrixMode, playHover, playClick, muted, toggleSound, theme, setTheme, toggleTheme, isLight: theme === 'light' }}>
       {children}
     </SystemContext.Provider>
   );

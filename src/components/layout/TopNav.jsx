@@ -9,12 +9,6 @@ import HackerText from '../effects/HackerText';
 import ContactModal from '../ui/ContactModal';
 
 // --- MAIN NAV ---
-// Where a theme toggle was pressed: the glass breaks from the button's centre.
-const themeOrigin = (e) => {
-  const r = e.currentTarget.getBoundingClientRect();
-  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-};
-
 const TopNav = ({ show = true }) => {
   const [activeSection, setActiveSection] = useState('');
   const [scrolled, setScrolled] = useState(false);
@@ -25,7 +19,7 @@ const TopNav = ({ show = true }) => {
   const [hovered, setHovered] = useState(null); // desktop pill follows the pointer, then settles back on the active section
   const mod = modKeyLabel();
 
-  const { playHover, playClick, isLight, toggleTheme, prewarmTheme } = useSystem();
+  const { playHover, playClick, isLight, toggleTheme } = useSystem();
   const navigate = useNavigate();
   const location = useLocation();
   const navLinks = ['Projects', 'Stack', 'Experience', 'About'];
@@ -141,10 +135,7 @@ const TopNav = ({ show = true }) => {
           {/* theme toggle: cyberpunk <-> light (hidden for now: utils/features.js) */}
           {THEME_TOGGLE && <button
             type="button"
-            onClick={(e) => { playClick(); toggleTheme(themeOrigin(e)); }}
-            onPointerEnter={prewarmTheme}
-            onPointerMove={prewarmTheme}
-            onFocus={prewarmTheme}
+            onClick={() => { playClick(); toggleTheme(); }}
             aria-label={isLight ? 'Switch to cyberpunk theme' : 'Switch to light theme'}
             title={isLight ? 'Cyberpunk theme' : 'Light theme'}
             className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-fg/10 hover:text-fg"
@@ -201,10 +192,7 @@ const TopNav = ({ show = true }) => {
             <button id="nav-contact-link" onClick={() => { setIsContactOpen(true); setIsMenuOpen(false); }} className="mt-6 sm:mt-10 px-10 sm:px-12 py-4 sm:py-5 bg-fg text-void font-black uppercase text-sm rounded-full hover:bg-purple-300 transition-colors">Contact</button>
             {THEME_TOGGLE && <button
               type="button"
-              onClick={(e) => { playClick(); toggleTheme(themeOrigin(e)); }}
-              onPointerEnter={prewarmTheme}
-              onPointerMove={prewarmTheme}
-              onFocus={prewarmTheme}
+              onClick={() => { playClick(); toggleTheme(); }}
               className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.3em] text-fg/50 transition-colors hover:text-fg"
             >
               {isLight ? <Moon size={14} aria-hidden="true" /> : <Sun size={14} aria-hidden="true" />}
