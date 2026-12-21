@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useSystem } from '../../hooks/useSystem';
 
 // Contact background: a drifting nebula of points that pulls together into a loose ring as the section scrolls
 // into view (a connection being made). The cursor swirls the points, and a successful form send pulses the ring.
@@ -59,6 +60,7 @@ const VERTEX = /* glsl */ `
 
 const FRAGMENT = /* glsl */ `
   uniform vec3 uColor;
+  uniform float uLight;
   varying float vBright;
   varying float vNear;
   void main() {
@@ -66,7 +68,13 @@ const FRAGMENT = /* glsl */ `
     if (r > 0.5) discard;
     float a = smoothstep(0.5, 0.05, r);
     // brightens toward a pale tint (not white); the page's colour overlay turns it pale purple
-    vec3 col = mix(uColor, vec3(0.65, 0.95, 0.99), clamp(vNear * 0.7 + vBright * 0.25, 0.0, 1.0));
+    float t = clamp(vNear * 0.7 + vBright * 0.25, 0.0, 1.0);
+    if (uLight > 0.5) {
+      // light page: light can't be added, so points are solid blue that deepens near the cursor
+      gl_FragColor = vec4(mix(uColor, vec3(0.05, 0.12, 0.55), t), a * (0.2 + vBright * 0.7));
+      return;
+    }
+    vec3 col = mix(uColor, vec3(0.65, 0.95, 0.99), t);
     gl_FragColor = vec4(col, a * (0.15 + vBright * 0.7) * (1.0 - 0.3 * vNear));
   }
 `;
@@ -96,7 +104,7 @@ const buildData = () => {
   return { position, target, seed };
 };
 
-const Field = ({ active, wrapRef }) => {
+const Field = ({ active, wrapRef, light }) => {
   const size = useThree((s) => s.size);
   const gl = useThree((s) => s.gl);
   const data = useMemo(buildData, []);
@@ -111,7 +119,7 @@ const Field = ({ active, wrapRef }) => {
         fragmentShader: FRAGMENT,
         transparent: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        blending: light ? THREE.NormalBlending : THREE.AdditiveBlending,
         uniforms: {
           uTime: { value: 0 },
           uForm: { value: 0 },
@@ -121,10 +129,11 @@ const Field = ({ active, wrapRef }) => {
           uMouse: { value: new THREE.Vector2(9, 9) },
           uMouseOn: { value: 0 },
           // the page's colour overlay turns this cyan into the site's purple
-          uColor: { value: new THREE.Color('#22d3ee') },
+          uColor: { value: new THREE.Color(light ? '#2563eb' : '#22d3ee') },
+          uLight: { value: light ? 1 : 0 },
         },
       }),
-    []
+    [light]
   );
 
   // pointer position -> world coordinates, tracked on the window because the canvas ignores pointer events
@@ -182,6 +191,7 @@ const Field = ({ active, wrapRef }) => {
 };
 
 const ConnectionField = ({ fallback = null }) => {
+  const { isLight } = useSystem();
   const wrapRef = useRef(null);
   const [active, setActive] = useState(false);
   // phones and reduced-motion visitors get the lighter fallback instead of a WebGL canvas
@@ -209,7 +219,7 @@ const ConnectionField = ({ fallback = null }) => {
         flat
         style={{ pointerEvents: 'none' }}
       >
-        <Field active={active} wrapRef={wrapRef} />
+        <Field active={active} wrapRef={wrapRef} light={isLight} />
       </Canvas>
     </div>
   );

@@ -136,8 +136,11 @@ const CommandPalette = () => {
 
   // Global shortcuts: Ctrl/Cmd+K toggles, Esc closes, and "g" then a letter jumps to a section.
   const gPending = useRef(0);
+  const lastKeyAt = useRef(0); // a "g" in the middle of a word (like typing "light") must not start a chord
   useEffect(() => {
     const onKeyDown = (e) => {
+      const sinceLastKey = Date.now() - lastKeyAt.current;
+      lastKeyAt.current = Date.now();
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         if (isOpen) close(); else open();
@@ -158,7 +161,7 @@ const CommandPalette = () => {
         gPending.current = 0;
         const cmd = commands.find((c) => c.keys && c.keys.toLowerCase() === key);
         if (cmd) { e.preventDefault(); cmd.action(); }
-      } else if (key === 'g') {
+      } else if (key === 'g' && sinceLastKey > 700) {
         gPending.current = Date.now();
       }
     };

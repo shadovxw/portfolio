@@ -85,7 +85,7 @@ const TopNav = ({ show = true }) => {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }
           }}
-          className="group/logo text-xl sm:text-2xl font-black tracking-widest text-fg mix-blend-difference z-[210]"
+          className="group/logo text-xl sm:text-2xl font-black tracking-widest text-fg mix-blend-difference light:mix-blend-normal z-[210]"
         >
           VW<span className="transition-colors duration-300 group-hover/logo:text-purple-400">.</span>
         </Link>

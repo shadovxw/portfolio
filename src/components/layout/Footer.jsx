@@ -123,8 +123,8 @@ const Footer = () => {
     <footer id="footer" className="relative w-full min-h-screen bg-void text-fg flex flex-col justify-between overflow-hidden pt-32">
 
       {/* 1. NEURAL BACKGROUND: the stars fade in from the top instead of starting at a hard line */}
-      {!isLight && (
-        <div className="absolute inset-0 z-0" style={{ maskImage: STAR_MASK, WebkitMaskImage: STAR_MASK }}>
+      {(
+        <div key={isLight ? 'light' : 'dark'} className="absolute inset-0 z-0" style={{ maskImage: STAR_MASK, WebkitMaskImage: STAR_MASK }}>
           <Suspense fallback={null}>
             <ConnectionField fallback={<ConstellationCanvas />} />
           </Suspense>
@@ -135,8 +135,8 @@ const Footer = () => {
       {/* bridge: the About section's colour melting into black */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-56 bg-gradient-to-b from-page to-transparent" />
 
-      {/* soft dark glow behind the form so the particles thin out where you type */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] light:hidden bg-[radial-gradient(ellipse_45%_32%_at_50%_66%,rgb(0_0_0/0.8),transparent_70%)]" />
+      {/* soft glow (dark on dark, white on light) behind the form so the particles thin out where you type */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] bg-[radial-gradient(ellipse_45%_32%_at_50%_66%,rgb(0_0_0/0.8),transparent_70%)] light:bg-[radial-gradient(ellipse_45%_32%_at_50%_66%,rgb(255_255_255/0.85),transparent_70%)]" />
 
       {/* 2. MAIN CALL TO ACTION (CENTERED) */}
       <div className="relative z-10 flex-grow flex flex-col justify-center items-center text-center px-4">

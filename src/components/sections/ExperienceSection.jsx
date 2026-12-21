@@ -146,7 +146,7 @@ const TimelineCard = ({ item, side, active, animate }) => {
 
 const ExperienceSection = () => {
   const sectionRef = useRef(null);
-  const { isLight } = useSystem(); // light theme: the plain line only, no 3D cable
+  const { isLight } = useSystem(); // light theme gets a blue, non-glowing version of the 3D cable
   const trackRef = useRef(null);
   const fillRef = useRef(null);
   const headDotRef = useRef(null);
@@ -243,11 +243,11 @@ const ExperienceSection = () => {
         <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-1 bg-neutral-900 transform md:-translate-x-1/2 rounded-full"></div>
 
         {/* --- 3D CABLE (desktop, lazy, pauses off screen) --- */}
-        {showRail && !isLight && (
+        {showRail && (
           <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-1/2 top-0 z-[5] w-48 -translate-x-1/2">
             <RailBoundary>
               <Suspense fallback={null}>
-                <ExperienceRail headRef={headRef} active={onScreen} />
+                <ExperienceRail headRef={headRef} active={onScreen} light={isLight} />
               </Suspense>
             </RailBoundary>
           </div>
