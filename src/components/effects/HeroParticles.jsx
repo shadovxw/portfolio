@@ -184,6 +184,8 @@ const Field = ({ data, light, wrapRef, onReady }) => {
   const form = useRef(0);
   const mouse = useRef({ x: 0, y: 0, on: 0, target: 0 });
   const told = useRef(false);
+  // while the intro panel is up, hold the cloud scattered; it assembles as the panel fades ('intro-leaving')
+  const go = useRef(!document.querySelector('[data-intro-shell]'));
   const pointsRef = useRef(null);
 
   const material = useMemo(
@@ -207,6 +209,12 @@ const Field = ({ data, light, wrapRef, onReady }) => {
       }),
     [light]
   );
+
+  useEffect(() => {
+    const start = () => { go.current = true; };
+    window.addEventListener('intro-leaving', start);
+    return () => window.removeEventListener('intro-leaving', start);
+  }, []);
 
   // pointer -> plane pixels (origin at the centre, y up), measured against the wrapper so its CSS zoom is accounted for
   useEffect(() => {
@@ -236,7 +244,7 @@ const Field = ({ data, light, wrapRef, onReady }) => {
     u.uPlane.value.set(planeW, planeH);
     u.uSizeScale.value = Math.min(Math.max(planeW / 1600, 0.75), 1.8);
 
-    form.current = Math.min(form.current + dt / 2.8, 1);
+    if (go.current) form.current = Math.min(form.current + dt / 2.8, 1);
     u.uForm.value = form.current;
 
     const m = mouse.current;

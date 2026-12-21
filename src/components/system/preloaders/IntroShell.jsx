@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-// Shared frame: full-screen black panel that lifts away once `complete` is true.
-const LIFT_MS = 700;
+// Shared frame: a full-screen panel in the page colour that fades away once `complete` is true,
+// while the hero builds itself behind it (the particle portrait waits for 'intro-leaving' to assemble).
+const FADE_MS = 550;
 
 const IntroShell = ({ complete, onComplete, holdMs = 300, children }) => {
   const [leaving, setLeaving] = useState(false);
@@ -15,10 +16,10 @@ const IntroShell = ({ complete, onComplete, holdMs = 300, children }) => {
     if (!complete) return;
     const lift = setTimeout(() => {
       setLeaving(true);
-      // the swarm rebuild's intro mode starts here, while the panel is still covering the page
+      // the swarm rebuild's intro mode and the particle portrait start here
       window.dispatchEvent(new CustomEvent('intro-leaving'));
     }, holdMs);
-    const done = setTimeout(() => onCompleteRef.current(), holdMs + LIFT_MS + 100);
+    const done = setTimeout(() => onCompleteRef.current(), holdMs + FADE_MS + 100);
     return () => {
       clearTimeout(lift);
       clearTimeout(done);
@@ -28,12 +29,11 @@ const IntroShell = ({ complete, onComplete, holdMs = 300, children }) => {
   return (
     <div
       data-swarm-skip
-      className={`fixed inset-0 z-[250] bg-[#0a0a0a] text-fg font-mono transition-transform duration-700 ease-in-out will-change-transform ${leaving ? '-translate-y-full' : 'translate-y-0'}`}
+      data-intro-shell
+      style={{ transitionDuration: `${FADE_MS}ms` }}
+      className={`fixed inset-0 z-[250] bg-page text-fg font-mono transition-[opacity,filter] ease-out ${leaving ? 'opacity-0 blur-sm pointer-events-none' : 'opacity-100'}`}
     >
-      {/* scanlines + vignette, same as the old terminal */}
-      <div className="absolute inset-0 pointer-events-none z-10 opacity-20 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.1)_50%)] bg-[length:100%_3px]" />
-      <div className="absolute inset-0 pointer-events-none z-10 shadow-[inset_0_0_100px_rgba(0,0,0,0.5)]" />
-      <div className="relative z-20 h-full w-full">{children}</div>
+      <div className="relative h-full w-full">{children}</div>
     </div>
   );
 };
