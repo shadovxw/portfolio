@@ -3,7 +3,8 @@ import { useSystem } from '../../hooks/useSystem';
 
 // glow: adds a gradient border + soft fill that follow the cursor (see .holo-glow in index.css).
 // maxTilt: max rotation in degrees (text-heavy cards want a small value).
-const HoloCard = ({ children, className = "", glow = false, maxTilt = 15 }) => {
+// bordered: set false for cards that use shadows instead of an outline (no border layer is drawn).
+const HoloCard = ({ children, className = "", glow = false, maxTilt = 15, bordered = true }) => {
   const cardRef = useRef(null);
   const [rotation, setRotation] = useState({ x: 0, y: 0 });
   const [glarePosition, setGlarePosition] = useState({ x: 50, y: 50 });
@@ -73,7 +74,7 @@ const HoloCard = ({ children, className = "", glow = false, maxTilt = 15 }) => {
 
       {/* 2. Glare Layer (Overlay) */}
       <div
-        className="absolute inset-0 z-20 pointer-events-none rounded-xl opacity-0 transition-opacity duration-300"
+        className="absolute inset-0 z-20 pointer-events-none rounded-[inherit] opacity-0 transition-opacity duration-300"
         style={{
             opacity: isHovering ? 0.4 : 0,
             background: `radial-gradient(
@@ -85,7 +86,9 @@ const HoloCard = ({ children, className = "", glow = false, maxTilt = 15 }) => {
       />
       
       {/* 3. Border Glow (Optional Cyan Outline) */}
-      <div className={`absolute inset-0 z-0 rounded-xl transition-all duration-300 border ${isHovering ? 'border-cyan-500/50 shadow-[0_0_20px_rgba(6,182,212,0.15)] light:shadow-none' : 'border-fg/5'}`} />
+      {bordered && (
+        <div className={`absolute inset-0 z-0 rounded-xl transition-all duration-300 border ${isHovering ? 'border-cyan-500/50 shadow-[0_0_20px_rgba(6,182,212,0.15)] light:shadow-none' : 'border-fg/5'}`} />
+      )}
 
     </div>
   );

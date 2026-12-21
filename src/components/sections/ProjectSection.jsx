@@ -132,9 +132,9 @@ const ProjectSection = () => {
               duration={0.7}
             >
             <HoloCard
-              glow
+              bordered={false}
               maxTilt={featured ? 2 : 4}
-              className="w-full h-full bg-neutral-900/40 rounded-xl overflow-hidden group border border-fg/5 transition-colors duration-500 hover:bg-neutral-900/80"
+              className="w-full h-full bg-neutral-900/40 rounded-none overflow-hidden group shadow-[0_0_0_0_transparent,0_18px_40px_-18px_rgba(0,0,0,0.9),0_0_36px_-14px_rgba(255,255,255,0.10)] transition-[background-color,box-shadow] duration-500 hover:bg-neutral-900/80 hover:shadow-[0_18px_44px_-16px_rgba(0,0,0,1),0_0_48px_-10px_rgba(6,182,212,0.35)]"
             >
               <article id={projectAnchor(proj.title)} className={`flex h-full scroll-mt-32 flex-col ${featured ? 'md:flex-row' : ''}`}>
                 <ProjectVisual
@@ -198,7 +198,7 @@ const ProjectSection = () => {
         <BlurReveal className="md:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8" delay={0.3} blur={4} y={16} duration={0.7}>
 
           {/* --- CARD 5: GITHUB CTA --- */}
-          <HoloCard className="w-full bg-gradient-to-br from-cyan-900/10 to-blue-900/10 rounded-xl overflow-hidden group border border-cyan-500/20 flex items-center justify-center transition-all hover:border-cyan-500/50">
+          <HoloCard bordered={false} className="w-full bg-gradient-to-br from-cyan-900/10 to-blue-900/10 rounded-none overflow-hidden group shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9),0_0_36px_-14px_rgba(6,182,212,0.22)] flex items-center justify-center transition-all hover:shadow-[0_18px_44px_-16px_rgba(0,0,0,1),0_0_48px_-10px_rgba(6,182,212,0.45)]">
             <a
               href="https://github.com/shadovxw"
               target="_blank"
@@ -219,7 +219,7 @@ const ProjectSection = () => {
           </HoloCard>
 
           {/* --- CARD 6: ARCHIVE CTA --- */}
-          <HoloCard className="archive-card w-full bg-gradient-to-br from-purple-900/10 to-fuchsia-900/10 rounded-xl overflow-hidden group border border-purple-500/20 flex items-center justify-center transition-all hover:border-purple-500/50">
+          <HoloCard bordered={false} className="archive-card w-full bg-gradient-to-br from-purple-900/10 to-fuchsia-900/10 rounded-none overflow-hidden group shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9),0_0_36px_-14px_rgba(168,85,247,0.22)] flex items-center justify-center transition-all hover:shadow-[0_18px_44px_-16px_rgba(0,0,0,1),0_0_48px_-10px_rgba(168,85,247,0.45)]">
             <Link
               to="/projects"
               // warm the lazy /projects chunk so the transition never waits on the network
