@@ -194,7 +194,7 @@ const LandingPage = () => {
               alt="Background"
               fetchPriority="high"
               decoding="async"
-              className="w-full h-full object-cover object-center filter grayscale contrast-125 brightness-75 light:contrast-100 light:brightness-110" // Increased darkness slightly
+              className="w-full h-full object-cover object-center filter grayscale contrast-[1.6] brightness-[0.9] light:contrast-100 light:brightness-110" // crushed greys: background strokes go black, face stays lit
             />
             {/* Spotlight: the same painting, brighter, revealed only under the cursor */}
             {!isLight && (
@@ -224,13 +224,6 @@ const LandingPage = () => {
         {/* Gradient Overlay: Darker on the LEFT to make text readable */}
         <div className={`absolute inset-0 z-10 bg-gradient-to-r from-void via-void/65 to-transparent transition-opacity duration-2000 ${showLandingContent ? 'opacity-100' : 'opacity-0'}`} />
         <div className="absolute inset-x-0 bottom-0 h-1/2 z-10 bg-gradient-to-t from-void/80 to-transparent pointer-events-none" />
-        {/* Glow in the dead area under the CTAs (cyan source: the site's hue overlay shifts it to purple) */}
-        {!isLight && (
-          <div
-            className="absolute inset-0 z-10 pointer-events-none"
-            style={{ background: 'radial-gradient(ellipse 60% 55% at 0% 100%, rgb(8 145 178 / 0.32), transparent 100%)' }}
-          />
-        )}
 
         {/* Fade into the marquee below so the hero doesn't end on a hard edge */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[180px] bg-gradient-to-b from-transparent to-page" />
