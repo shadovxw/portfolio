@@ -46,7 +46,8 @@ export const projects = [
     desc: "A personal developer cockpit that sits alongside VS Code. One click starts any codebase's whole stack, with live logs, resource usage, databases and git across multiple GitHub accounts in one animated desktop app. It runs plugin-based security and build pipelines, builds and pushes Docker images, redeploys remote hosts with rollback, and exposes a read-only MCP connector so Claude Code can see what devdeck sees. A Go server with its own process supervisor drives a React + TypeScript UI, packaged with Wails as a Windows installer.",
     tech: ["Golang", "React", "TypeScript", "SQLite", "Wails", "Docker", "MCP"],
     github: "https://github.com/shadovxw/devdeck",
-    website: "#"
+    website: "#",
+    badge: "Flagship"
   }
 ];
 
@@ -164,9 +165,9 @@ const ProjectSection = () => {
                     </div>
                   </div>
 
-                  {featured && (
+                  {(proj.badge || featured) && (
                     <span className="mb-3 self-start rounded-full border border-cyan-500/30 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.25em] text-cyan-400">
-                      Featured
+                      {proj.badge || 'Featured'}
                     </span>
                   )}
 

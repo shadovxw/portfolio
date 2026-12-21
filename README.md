@@ -17,6 +17,17 @@ The landing page is told as a build pipeline. Each section is one stage, from `b
 | `whoami` | About | The person behind the commits |
 | `deploy` | Contact | A terminal-style contact form |
 
+## Screenshots
+
+![Hero: the particle portrait](docs/screenshots/hero.jpg)
+
+| | |
+| --- | --- |
+| ![Projects: the featured project](docs/screenshots/projects.jpg) | ![Projects: Echo, Wave Drive and BlablaVerse](docs/screenshots/projects-grid.jpg) |
+| ![Projects: DevDeck, the flagship](docs/screenshots/devdeck.jpg) | ![Stack](docs/screenshots/stack.jpg) |
+| ![Experience timeline](docs/screenshots/experience.jpg) | ![About](docs/screenshots/about.jpg) |
+| ![Contact form and footer terminal](docs/screenshots/contact.jpg) | ![Command palette (Ctrl+K)](docs/screenshots/palette.jpg) |
+
 ## Features
 
 - **Swarm rebuild:** a crowd of small agent cursors builds the real page in front of you. On a first visit it builds the first screen, then each section as you scroll to it. Built sections stay built. Run the full version any time from the command palette (**Rebuild**) or with <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>.
@@ -110,6 +121,7 @@ src/
 ├── hooks/           Shared state (sound, matrix mode)
 └── utils/           Sound effects, view transitions, helpers
 public/              Favicon, social preview image, sounds, robots.txt, sitemap
+docs/screenshots/    Screenshots used in this README
 ```
 
 ## Credits
