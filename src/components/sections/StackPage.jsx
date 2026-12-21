@@ -137,7 +137,7 @@ const TiltCard = ({ group, delay }) => {
         rotateX,
         transformStyle: "preserve-3d",
       }}
-      className="relative h-full p-8 rounded-2xl bg-fg/[0.03] border border-fg/10 transition-colors duration-500 hover:bg-fg/[0.06] hover:border-cyan-500/30 shadow-2xl shadow-cyan-500/10"
+      className="relative h-full p-8 rounded-none bg-fg/[0.03] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9),0_0_36px_-14px_rgba(255,255,255,0.10)] transition-[background-color,box-shadow] duration-500 hover:bg-fg/[0.06] hover:shadow-[0_18px_44px_-16px_rgba(0,0,0,1),0_0_48px_-10px_rgba(6,182,212,0.35)]"
     >
       <div style={{ transform: "translateZ(50px)" }} className="relative flex h-full flex-col">
         <h3 className="text-xs tracking-[0.3em] uppercase font-bold text-cyan-400 mb-12">
