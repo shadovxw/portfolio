@@ -38,13 +38,13 @@ const ScrollProgress = () => {
       <button
         onClick={scrollToTop}
         onMouseEnter={() => playHover()}
-        className="group relative flex items-center justify-center w-16 h-16 bg-black/50 backdrop-blur-md rounded-full border border-white/10 hover:border-cyan-500/50 transition-colors"
+        className="group relative flex items-center justify-center w-16 h-16 bg-void/50 backdrop-blur-md rounded-full border border-fg/10 hover:border-cyan-500/50 transition-colors"
       >
         {/* 1. The Progress Ring */}
         <svg className="absolute inset-0 w-full h-full -rotate-90 transform" viewBox="0 0 60 60">
           {/* Background Track */}
           <circle
-            className="text-white/5"
+            className="text-fg/5"
             strokeWidth="2"
             stroke="currentColor"
             fill="transparent"
@@ -68,7 +68,7 @@ const ScrollProgress = () => {
         </svg>
 
         {/* 2. The Content (Percentage or Arrow) */}
-        <div className="relative flex items-center justify-center text-[10px] font-bold font-mono text-cyan-500 group-hover:text-white transition-colors">
+        <div className="relative flex items-center justify-center text-[10px] font-bold font-mono text-cyan-500 group-hover:text-fg transition-colors">
             {/* Show Arrow on Hover, % otherwise */}
             <span className="absolute opacity-100 group-hover:opacity-0 transition-opacity">
                 {Math.round(progress * 100)}%

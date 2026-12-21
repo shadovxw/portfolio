@@ -65,7 +65,7 @@ export default function PulsingCore() {
 
       {/* Covers the Spline badge in the bottom-right corner. Same colour as the page (#0b0a0d) and feathered,
           so it doesn't show up as a box. */}
-      <div aria-hidden="true" className="absolute bottom-4 right-4 z-50 h-12 w-36 bg-[#0b0a0d] shadow-[0_0_22px_16px_#0b0a0d]" />
+      <div aria-hidden="true" className="absolute bottom-4 right-4 z-50 h-12 w-36 bg-page shadow-[0_0_22px_16px_var(--color-page)]" />
     </div>
   );
 }

@@ -33,6 +33,7 @@ const FRAGMENT = /* glsl */ `
   uniform float uHeadY;
   uniform float uTime;
   uniform float uAlpha;
+  uniform float uLight;
   varying float vY;
   varying float vDepth;
   void main() {
@@ -40,7 +41,11 @@ const FRAGMENT = /* glsl */ `
     float depth = 0.65 + 0.35 * vDepth;
     float pulse = smoothstep(0.92, 1.0, sin(vY * 0.035 + uTime * 2.5)) * lit;
     float head = exp(-abs(vY - uHeadY) / 14.0);
-    vec3 col = mix(uDim, uBright, lit) * depth + vec3(pulse * 0.6 + head * 0.8);
+    vec3 base = mix(uDim, uBright, lit) * depth;
+    // dark page: light adds up (glow). Light page: the pulse and head go deeper instead, since adding light would vanish.
+    vec3 col = uLight > 0.5
+      ? mix(base, uBright * 0.55, clamp(pulse + head * 0.7, 0.0, 1.0))
+      : base + vec3(pulse * 0.6 + head * 0.8);
     float a = (mix(0.3, 1.0, lit) + head * 0.5) * uAlpha;
     gl_FragColor = vec4(col, a);
   }
@@ -48,41 +53,44 @@ const FRAGMENT = /* glsl */ `
 
 const BRIGHT = new THREE.Color('#22d3ee');
 const DIM = new THREE.Color('#3a3a46');
+const BRIGHT_LIGHT = new THREE.Color('#2563eb');
+const DIM_LIGHT = new THREE.Color('#c3c8d4');
 
-const makeMaterial = ({ r, strand, alpha }) =>
+const makeMaterial = ({ r, strand, alpha, light }) =>
   new THREE.ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    blending: light ? THREE.NormalBlending : THREE.AdditiveBlending,
     uniforms: {
       uR: { value: r },
       uH: { value: 0 },
       uFreq: { value: (Math.PI * 2) / 180 }, // one twist per 180px
       uPhase: { value: 0 },
       uStrand: { value: strand },
-      uBright: { value: BRIGHT },
-      uDim: { value: DIM },
+      uBright: { value: light ? BRIGHT_LIGHT : BRIGHT },
+      uDim: { value: light ? DIM_LIGHT : DIM },
+      uLight: { value: light ? 1 : 0 },
       uHeadY: { value: 0 },
       uTime: { value: 0 },
       uAlpha: { value: alpha },
     },
   });
 
-const Cable = ({ headRef }) => {
+const Cable = ({ headRef, light }) => {
   const height = useThree((s) => s.size.height);
   const segments = Math.max(8, Math.ceil(height / 3));
 
   // core, its soft glow, and the two twisting strands
   const mats = useMemo(
     () => [
-      makeMaterial({ r: 0, strand: 0, alpha: 1 }),
-      makeMaterial({ r: 0, strand: 0, alpha: 0.14 }),
-      makeMaterial({ r: 15, strand: 0, alpha: 0.9 }),
-      makeMaterial({ r: 15, strand: Math.PI, alpha: 0.9 }),
+      makeMaterial({ r: 0, strand: 0, alpha: 1, light }),
+      makeMaterial({ r: 0, strand: 0, alpha: light ? 0.1 : 0.14, light }),
+      makeMaterial({ r: 15, strand: 0, alpha: 0.9, light }),
+      makeMaterial({ r: 15, strand: Math.PI, alpha: 0.9, light }),
     ],
-    []
+    [light]
   );
   const radii = [1.2, 6, 1.4, 1.4];
 
@@ -110,7 +118,7 @@ const Cable = ({ headRef }) => {
 };
 
 // active=false pauses rendering (section off screen); the last frame stays on the canvas.
-const ExperienceRail = ({ headRef, active }) => (
+const ExperienceRail = ({ headRef, active, light = false }) => (
   <Canvas
     orthographic
     camera={{ position: [0, 0, 100], zoom: 1, near: 0.1, far: 1000 }}
@@ -120,7 +128,7 @@ const ExperienceRail = ({ headRef, active }) => (
     flat
     style={{ pointerEvents: 'none' }}
   >
-    <Cable headRef={headRef} />
+    <Cable headRef={headRef} light={light} />
   </Canvas>
 );
 

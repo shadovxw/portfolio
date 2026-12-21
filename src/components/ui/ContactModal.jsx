@@ -107,7 +107,7 @@ const ContactModal = ({ isOpen, onClose }) => {
   };
 
   const iconButton =
-    'flex h-10 w-10 items-center justify-center border border-white/10 text-gray-400 transition-colors hover:border-fuchsia-400 hover:text-fuchsia-400 cursor-pointer';
+    'flex h-10 w-10 items-center justify-center border border-fg/10 text-gray-400 transition-colors hover:border-fuchsia-400 hover:text-fuchsia-400 cursor-pointer';
 
   return (
     <dialog
@@ -126,10 +126,10 @@ const ContactModal = ({ isOpen, onClose }) => {
         // ignore child animations (photoScan etc.)
         if (closing && e.target === e.currentTarget && e.animationName === 'contactOut') finishClose();
       }}
-      data-lenis-prevent className="contact-dialog m-auto w-[calc(100vw-2rem)] max-w-[720px] max-h-[calc(100dvh-2rem)] overflow-y-auto bg-neutral-900 text-white border border-white/10 p-0 shadow-2xl cursor-auto"
+      data-lenis-prevent className="contact-dialog m-auto w-[calc(100vw-2rem)] max-w-[720px] max-h-[calc(100dvh-2rem)] overflow-y-auto bg-neutral-900 text-fg border border-fg/10 p-0 shadow-2xl cursor-auto"
     >
       {/* Header bar */}
-      <div className="flex items-center justify-between border-b border-white/10 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.2em] text-gray-400">
+      <div className="flex items-center justify-between border-b border-fg/10 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.2em] text-gray-400">
         <span className="flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-fuchsia-400" />
           contact.exe
@@ -141,7 +141,7 @@ const ContactModal = ({ isOpen, onClose }) => {
             close();
           }}
           aria-label="Close contact card"
-          className="flex items-center gap-2 transition-colors hover:text-white cursor-pointer"
+          className="flex items-center gap-2 transition-colors hover:text-fg cursor-pointer"
         >
           esc <X size={14} />
         </button>
@@ -149,7 +149,7 @@ const ContactModal = ({ isOpen, onClose }) => {
 
       <div className="grid sm:grid-cols-[220px_1fr]">
         {/* Photo */}
-        <div className="contact-photo relative aspect-[16/10] sm:aspect-auto sm:min-h-[300px] overflow-hidden bg-black group">
+        <div className="contact-photo relative aspect-[16/10] sm:aspect-auto sm:min-h-[300px] overflow-hidden bg-void group">
           <div
             className="absolute inset-0 bg-neutral-800"
             style={{ clipPath: 'polygon(10% 0, 100% 0, 100% 85%, 85% 100%, 0 100%, 0 10%)' }}
@@ -159,7 +159,7 @@ const ContactModal = ({ isOpen, onClose }) => {
               alt="Vrishank Warrier"
               className="h-full w-full object-cover object-top sm:object-center grayscale transition-all duration-700 group-hover:grayscale-0 scale-105 group-hover:scale-110"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-void/60 via-transparent to-transparent" />
           </div>
           {/* one-off scanline sweep when the card opens */}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-transparent via-fuchsia-400/30 to-transparent animate-[photoScan_700ms_ease-out_1_both] motion-reduce:hidden" />
@@ -188,7 +188,7 @@ const ContactModal = ({ isOpen, onClose }) => {
             <p className="flex items-center gap-2">
               <MapPin size={14} className="shrink-0" /> Mumbai · IST (UTC+5:30)
             </p>
-            <p className="select-all break-all text-sm text-white">{EMAIL}</p>
+            <p className="select-all break-all text-sm text-fg">{EMAIL}</p>
           </div>
 
           <div className="space-y-2.5">
@@ -197,7 +197,7 @@ const ContactModal = ({ isOpen, onClose }) => {
               <button
                 type="button"
                 onClick={copyEmail}
-                className="flex items-center justify-center gap-2 bg-white px-3 py-3 text-xs font-black uppercase tracking-[0.15em] text-black transition-colors hover:bg-fuchsia-400 cursor-pointer"
+                className="flex items-center justify-center gap-2 bg-fg px-3 py-3 text-xs font-black uppercase tracking-[0.15em] text-void transition-colors hover:bg-fuchsia-400 cursor-pointer"
               >
                 {copied ? <Check size={16} /> : <Copy size={16} />}
                 <span aria-live="polite">{copied ? 'Copied ✓' : 'Copy email'}</span>
@@ -205,7 +205,7 @@ const ContactModal = ({ isOpen, onClose }) => {
               <a
                 href={`mailto:${EMAIL}`}
                 onClick={playClick}
-                className="flex items-center justify-center gap-1.5 border border-white/20 px-3 py-3 text-xs font-bold uppercase tracking-[0.15em] text-white transition-colors hover:border-fuchsia-400 hover:text-fuchsia-400 cursor-pointer"
+                className="flex items-center justify-center gap-1.5 border border-fg/20 px-3 py-3 text-xs font-bold uppercase tracking-[0.15em] text-fg transition-colors hover:border-fuchsia-400 hover:text-fuchsia-400 cursor-pointer"
               >
                 Email me <ArrowUpRight size={14} />
               </a>
@@ -215,7 +215,7 @@ const ContactModal = ({ isOpen, onClose }) => {
               href={resumeFile}
               download="Vrishank_Warrier_Resume.pdf"
               onClick={playClick}
-              className="flex items-center justify-center gap-2 border border-white/10 px-3 py-3 text-xs font-bold uppercase tracking-[0.15em] text-gray-300 transition-colors hover:border-fuchsia-400 hover:text-fuchsia-400 cursor-pointer"
+              className="flex items-center justify-center gap-2 border border-fg/10 px-3 py-3 text-xs font-bold uppercase tracking-[0.15em] text-gray-300 transition-colors hover:border-fuchsia-400 hover:text-fuchsia-400 cursor-pointer"
             >
               <FileText size={16} /> Download resume
             </a>

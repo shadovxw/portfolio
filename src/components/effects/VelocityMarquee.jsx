@@ -9,10 +9,11 @@ const WORDS = ['Backend', 'Frontend', 'DevOps', 'Design'];
 const ACCENT = 'DevOps';
 
 // Outlined letters so the band reads against the dark background; one word is filled with the accent.
-const outline = { WebkitTextStroke: '1px rgb(255 255 255 / 0.28)' };
+// (theme colors: --color-fg and --color-neon, see index.css)
+const outline = { WebkitTextStroke: '1px color-mix(in srgb, var(--color-fg) 28%, transparent)' };
 const accent = {
-  WebkitTextStroke: '1px rgb(34 211 238 / 0.7)',
-  WebkitTextFillColor: 'rgb(34 211 238 / 0.18)',
+  WebkitTextStroke: '1px color-mix(in srgb, var(--color-neon) 70%, transparent)',
+  WebkitTextFillColor: 'color-mix(in srgb, var(--color-neon) 18%, transparent)',
 };
 
 const MarqueeText = () => (
@@ -69,7 +70,7 @@ const VelocityMarquee = () => {
   }, []);
 
   return (
-    <div data-swarm-skip className="relative w-full h-[120px] md:h-[190px] overflow-hidden flex items-center bg-[#0b0a0d] border-y border-white/5">
+    <div data-swarm-skip className="relative w-full h-[120px] md:h-[190px] overflow-hidden flex items-center bg-page border-y border-fg/5">
 
       {/* The Slider Container */}
       <div ref={slider} className="absolute whitespace-nowrap flex">
@@ -87,7 +88,7 @@ const VelocityMarquee = () => {
       </div>
 
       {/* Overlay Vignette for depth */}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#0b0a0d] via-transparent to-[#0b0a0d] z-10 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-r from-page via-transparent to-page z-10 pointer-events-none" />
 
     </div>
   );

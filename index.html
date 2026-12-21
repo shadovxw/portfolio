@@ -28,12 +28,23 @@
     <meta name="theme-color" content="#000000" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
+    <!-- Theme: set <html data-theme> before the first paint so the page never flashes the wrong theme.
+         'cyber' (default) or 'light'. useSystem reads it from here and saves changes. -->
+    <script>
+      (function () {
+        var t = 'cyber';
+        try { if (localStorage.getItem('theme') === 'light') t = 'light'; } catch (e) {}
+        document.documentElement.dataset.theme = t;
+        if (t === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#fafaf9');
+      })();
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
   </head>
   
-  <body class="bg-black text-white antialiased selection:bg-cyan-500 selection:text-black font-sans">
+  <body class="bg-void text-fg antialiased selection:bg-cyan-500 selection:text-void font-sans">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

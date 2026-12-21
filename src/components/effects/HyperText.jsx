@@ -1,13 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useSystem } from '../../hooks/useSystem';
 
 const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()_+=-<>?/";
 
 const HyperText = ({ text, className, triggerOnLoad = false }) => {
+  const { isLight } = useSystem(); // light theme: plain text, no scramble
   const [displayText, setDisplayText] = useState(text); // Start with full text (or empty if you prefer)
   const intervalRef = useRef(null);
   const hasAnimated = useRef(false);
 
   const scramble = () => {
+    if (isLight) return;
     let iteration = 0;
     clearInterval(intervalRef.current);
 

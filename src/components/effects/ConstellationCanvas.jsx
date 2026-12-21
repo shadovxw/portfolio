@@ -5,6 +5,8 @@ const ConstellationCanvas = () => {
 
   useEffect(() => {
     const canvas = canvasRef.current;
+    const light = document.documentElement.dataset.theme === 'light';
+    const rgb = light ? '37, 99, 235' : '6, 182, 212';
     const ctx = canvas.getContext('2d');
     let width, height;
     let particles = [];
@@ -54,7 +56,7 @@ const ConstellationCanvas = () => {
       }
 
       draw() {
-        ctx.fillStyle = 'rgba(6, 182, 212, 0.5)'; // Cyan
+        ctx.fillStyle = `rgba(${rgb}, 0.5)`; // Cyan (blue on the light theme)
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
         ctx.fill();
@@ -81,7 +83,7 @@ const ConstellationCanvas = () => {
             const dy = particle.y - mouse.y;
             const distance = Math.sqrt(dx * dx + dy * dy);
             if (distance < mouseDistance) {
-                ctx.strokeStyle = `rgba(6, 182, 212, ${1 - distance / mouseDistance})`;
+                ctx.strokeStyle = `rgba(${rgb}, ${1 - distance / mouseDistance})`;
                 ctx.lineWidth = 1;
                 ctx.beginPath();
                 ctx.moveTo(particle.x, particle.y);
@@ -97,7 +99,7 @@ const ConstellationCanvas = () => {
             const distance = Math.sqrt(dx * dx + dy * dy);
 
             if (distance < connectionDistance) {
-                ctx.strokeStyle = `rgba(255, 255, 255, ${0.1 * (1 - distance / connectionDistance)})`;
+                ctx.strokeStyle = `rgba(${light ? '37, 99, 235' : '255, 255, 255'}, ${(light ? 0.18 : 0.1) * (1 - distance / connectionDistance)})`;
                 ctx.lineWidth = 0.5;
                 ctx.beginPath();
                 ctx.moveTo(particle.x, particle.y);

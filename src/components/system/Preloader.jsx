@@ -43,7 +43,7 @@ const Preloader = ({ onComplete }) => {
   }, [onComplete]);
 
   return (
-    <div className={`fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-black text-white transition-transform duration-1000 ease-in-out ${isFinished ? '-translate-y-full' : 'translate-y-0'}`}>
+    <div className={`fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-void text-fg transition-transform duration-1000 ease-in-out ${isFinished ? '-translate-y-full' : 'translate-y-0'}`}>
         
         {/* Progress Number */}
         <div className="text-9xl font-black font-mono tracking-tighter mb-4">
