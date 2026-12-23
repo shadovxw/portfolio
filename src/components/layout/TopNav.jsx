@@ -15,7 +15,7 @@ const TopNav = ({ show = true }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [triggerGlitch, setTriggerGlitch] = useState(false);
   const [mobileHover, setMobileHover] = useState(''); // Tracking hover specifically for mobile
-  const [hovered, setHovered] = useState(null); // desktop pill follows the pointer, then settles back on the active section
+  const [hovered, setHovered] = useState(null); // desktop underline follows the pointer, then settles back on the active section
 
   const { playHover, playClick, isLight, toggleTheme } = useSystem();
   const navigate = useNavigate();
@@ -115,17 +115,16 @@ const TopNav = ({ show = true }) => {
                 onBlur={() => setHovered(null)}
                 className={`relative px-4 lg:px-6 py-2.5 lg:py-3 text-xs lg:text-sm font-bold uppercase tracking-widest rounded-md transition-colors outline-none focus-visible:ring-2 focus-visible:ring-purple-400/60 ${isActive ? 'text-purple-300' : lit ? 'text-fg' : 'text-gray-400'}`}
               >
-                {/* one pill glides between items as you hover, and rests on the active section */}
+                <HackerText label={item} />
+                {/* word-wide underline: follows the pointer, then settles back under the active section */}
                 {lit && (
                   <motion.span
-                    layoutId="navPill"
+                    layoutId="navUnderline"
                     aria-hidden="true"
-                    className="absolute inset-0 -z-10 rounded-md bg-fg/10"
+                    className="absolute inset-x-4 bottom-1 h-0.5 bg-purple-400 lg:inset-x-6"
                     transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                   />
                 )}
-                <HackerText label={item} />
-                {isActive && <span aria-hidden="true" className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-purple-400" />}
               </a>
             );
           })}
