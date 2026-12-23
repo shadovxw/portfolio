@@ -3,7 +3,6 @@ import StageTag from '../story/StageTag';
 import TextReveal from '../effects/TextReveal';
 import React, { useRef, useEffect, useState, lazy, Suspense } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
-import { useSystem } from '../../hooks/useSystem';
 
 // Lazy-loaded: PulsingCore pulls in three.js + @react-three/fiber/drei.
 // It lives below the fold, so we keep that weight off the initial bundle.
@@ -22,7 +21,6 @@ const BG_TEXT = "DEVELOPER ENGINEER ARCHITECT";
 const ProfileHeaderSection = () => {
   // Mount the heavy Spline scene only when it is about to be seen (and never on phones, where the box is display:none)
   const coreRef = useRef(null);
-  const { isLight } = useSystem(); // light theme: skip the 3D scene entirely
   const [coreNear, setCoreNear] = useState(false);
 
   // --- Profile entrance (border, knot, background text), all driven by scroll position ---
@@ -38,7 +36,8 @@ const ProfileHeaderSection = () => {
   const coreScale = useTransform(enter, [0.2, 1], [0.55, 1]);
   const coreRotate = useTransform(enter, [0.2, 1], [-35, 0]);
   const coreY = useTransform(enter, [0.2, 1], [140, 0]);
-  const coreOpacity = useTransform(enter, [0.2, 0.5], [0, 1]);
+  // spelled out from 0 to 1: with only [0.2, 0.5] the browser-driven version drifts back down and the knot stays see-through
+  const coreOpacity = useTransform(enter, [0, 0.2, 0.5, 1], [0, 0, 1, 1]);
   const bgX = useTransform(pass, [0, 1], ['10%', '-25%']);
 
   useEffect(() => {
@@ -98,7 +97,7 @@ const ProfileHeaderSection = () => {
               className="h-full w-full"
               style={reduce ? undefined : { scale: coreScale, rotate: coreRotate, y: coreY, opacity: coreOpacity }}
             >
-              {coreNear && !isLight && (
+              {coreNear && (
                 <Suspense fallback={null}>
                   <PulsingCore />
                 </Suspense>

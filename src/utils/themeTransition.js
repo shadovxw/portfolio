@@ -20,7 +20,8 @@ const MAX_PIECES = 24;
 // fixed UI that already has a name (see index.css) and flips along with the rest
 const PINNED = ['site-nav', 'sys-monitor', 'cmdk-hint', 'scroll-ring'];
 const ABOVE_HUE = new Set(['site-nav', 'cmdk-hint', 'scroll-ring']); // sit above the hue overlay
-// the scroll ring is round and hidden at the top of the page: a panel behind it would show as an empty box
+// No panel behind these, it would show as an empty box: the scroll ring is round (and hidden at the top of the page).
+// Elements ask for the same with data-flip="bare" (the 3D knot).
 const BARE = new Set(['scroll-ring']);
 
 let skip = null; // set while a switch is running
@@ -110,7 +111,7 @@ export const runThemeTransition = async (toLight, apply) => {
     root.dataset.vtTo = toLight ? 'light' : 'dark';
     pieces = collect();
     pieces.forEach((el, i) => { el.style.viewTransitionName = `flip-${i}`; });
-    const all = pieces.map((el, i) => ({ name: `flip-${i}`, rect: el.getBoundingClientRect(), radius: getComputedStyle(el).borderRadius }));
+    const all = pieces.map((el, i) => ({ name: `flip-${i}`, rect: el.getBoundingClientRect(), radius: getComputedStyle(el).borderRadius, bare: el.dataset.flip === 'bare' }));
     for (const name of PINNED) {
       const el = document.querySelector(`[style*="view-transition-name: ${name}"]`);
       // the monitor only exists in the dark theme; anywhere near the bottom left is right for it
@@ -129,9 +130,14 @@ export const runThemeTransition = async (toLight, apply) => {
       const animate = (which, name, frames, delay, duration, easing = 'linear') =>
         anims.push(root.animate(frames, { pseudoElement: `::view-transition-${which}(${name})`, delay, duration, easing, fill: 'both' }));
 
-      for (const { name, rect, radius = '0px' } of all) {
-        const flash = BARE.has(name) ? clear : line;
-        const panel = BARE.has(name) ? clear : paper;
+      // the monitor fades out below the hero: without this its panel would show as an empty box
+      const hidden = (name) => {
+        const el = PINNED.includes(name) && document.querySelector(`[style*="view-transition-name: ${name}"]`);
+        return el && Number(getComputedStyle(el).opacity) === 0;
+      };
+      for (const { name, rect, radius = '0px', bare = BARE.has(name) || hidden(name) } of all) {
+        const flash = bare ? clear : line;
+        const panel = bare ? clear : paper;
         const dist = Math.hypot(rect.left + rect.width / 2 - origin.x, rect.top + rect.height / 2 - origin.y);
         const delay = Math.min(dist / far, 1) * SPREAD;
         const thin = `scaleY(${Math.min(3 / Math.max(rect.height, 1), 1)})`;

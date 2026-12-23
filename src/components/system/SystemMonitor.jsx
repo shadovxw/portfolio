@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 const SystemMonitor = () => {
   const [time, setTime] = useState("");
   const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const [inHero, setInHero] = useState(true);
+  const [inHero, setInHero] = useState(() => window.scrollY < 80);
 
   // Only show the panel over the hero; below it, it would sit on top of the section content.
   useEffect(() => {
