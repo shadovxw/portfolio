@@ -34,7 +34,7 @@ const ConstructionPage = () => {
       </div>
 
       {/* MAIN CONTENT CARD */}
-      <div className="construction-panel relative z-10 max-w-2xl w-full bg-neutral-900/50 border border-fg/10 backdrop-blur-sm p-12 rounded-2xl flex flex-col items-center shadow-2xl shadow-cyan-900/20">
+      <div data-flip className="construction-panel relative z-10 max-w-2xl w-full bg-neutral-900/50 border border-fg/10 backdrop-blur-sm p-12 rounded-2xl flex flex-col items-center shadow-2xl shadow-cyan-900/20">
         
         {/* Animated Icon */}
         <div className="relative mb-8">

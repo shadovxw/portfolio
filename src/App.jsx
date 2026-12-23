@@ -60,6 +60,7 @@ const App = () => {
         */}
       {!isLight && (
         <div
+          data-hue-overlay
           className={`fixed inset-0 pointer-events-none z-[100] transition-all duration-1000 ${matrixMode
             ? 'backdrop-hue-rotate-[280deg] bg-red-900/10'  // <--- Active "Matrix" Color (Red/Hacked)
             : 'backdrop-hue-rotate-90 bg-transparent'       // <--- Default Color (The Green/Purple you liked)

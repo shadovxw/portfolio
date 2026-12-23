@@ -53,6 +53,7 @@ const HoloCard = ({ children, className = "", glow = false, maxTilt = 15, border
   return (
     <div
       ref={cardRef}
+      data-flip
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}

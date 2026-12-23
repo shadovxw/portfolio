@@ -109,7 +109,7 @@ const CommandPalette = () => {
     hint: isLight ? 'back to neon' : 'clean and minimal', Icon: isLight ? Moon : Sun, keys: 'T',
     keywords: 'theme mode light dark cyberpunk minimal plain day night switch toggle',
     // after the palette closes, so its exit animation isn't caught in the theme crossfade
-    action: () => setTimeout(() => toggleTheme(), 200), // from the centre of the screen
+    action: () => setTimeout(() => toggleTheme(), 200), // once the palette has closed
   });
 
   // the swarm rebuild needs the landing page on a desktop-sized screen without reduced motion

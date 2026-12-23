@@ -55,17 +55,16 @@ export default function PulsingCore() {
 
   return (
     // pointer-events-none: the page always scrolls and the camera can never be zoomed by the wheel
-    <div ref={wrapRef} className="pointer-events-none relative h-full w-full">
+    <div ref={wrapRef} data-flip="bare" className="pointer-events-none relative h-full w-full">
       {loading && (
         <div className="absolute inset-0 grid place-items-center">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-cyan-400 border-t-transparent" />
         </div>
       )}
-      <Spline scene={SCENE} onLoad={onLoad} className="h-full w-full" />
-
-      {/* Covers the Spline badge in the bottom-right corner. Same colour as the page (#0b0a0d) and feathered,
-          so it doesn't show up as a box. */}
-      <div aria-hidden="true" className="absolute bottom-4 right-4 z-50 h-12 w-36 bg-page shadow-[0_0_22px_16px_var(--color-page)]" />
+      {/* The scene's own accent is purple. The dark theme's colour overlay (App.jsx) turns it red; the light theme has no
+          overlay, so there it is shifted to the ink blue.
+          The clip cuts off the bottom-right corner, where the Spline badge is drawn. */}
+      <Spline scene={SCENE} onLoad={onLoad} className="h-full w-full [clip-path:polygon(0_0,100%_0,100%_calc(100%-5rem),calc(100%-11rem)_calc(100%-5rem),calc(100%-11rem)_100%,0_100%)] light:[filter:hue-rotate(-38deg)_saturate(1.9)_contrast(1.1)]" />
     </div>
   );
 }

@@ -1,5 +1,4 @@
 // Feature switches.
-// The light theme is built but its toggle buttons are not shown yet: while this is false the
-// nav toggle, the mobile-menu toggle and the command palette's theme command are all hidden, and a
-// light theme saved in the browser earlier is reset to cyberpunk (see hooks/useSystem.jsx).
-export const THEME_TOGGLE = false;
+// THEME_TOGGLE shows the theme switch in the nav, the mobile menu and the command palette. When false all three
+// are hidden, and a light theme saved in the browser earlier is reset to cyberpunk (see hooks/useSystem.jsx).
+export const THEME_TOGGLE = true;

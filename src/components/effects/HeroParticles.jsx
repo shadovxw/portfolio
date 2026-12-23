@@ -1,4 +1,4 @@
-import React, { Component, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Component, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import heroUrl from '../../assets/hero.webp';
@@ -110,6 +110,11 @@ const buildData = (painting, cutout, light) => {
   };
 };
 
+// point data per theme; the source images never change, so it is built once per theme
+const cache = {};
+const pointsFor = ({ painting, cutout }, light) =>
+  (cache[light ? 'light' : 'dark'] ??= buildData(painting, cutout, light));
+
 const VERTEX = /* glsl */ `
   attribute vec3 aScatter;
   attribute vec4 aData;   // x: tone, y: seed, z: kind (0 portrait, 1 dust), w: size
@@ -120,6 +125,9 @@ const VERTEX = /* glsl */ `
   uniform float uMouseOn;
   uniform float uDpr;
   uniform float uSizeScale;
+  uniform vec2 uWave;     // theme switch: where the shockwave starts
+  uniform float uWaveOn;
+  uniform float uWaveIn;  // 0: flying apart (nearest go first), 1: coming back
   varying float vAlpha;
   varying float vKind;
   varying float vTone;
@@ -130,8 +138,13 @@ const VERTEX = /* glsl */ `
     vec2 home = position.xy * uPlane;
 
     // assembly: staggered, so the cloud pours in rather than snapping
-    float f = smoothstep(0.0, 1.0, clamp(uForm * 1.7 - seed * 0.7, 0.0, 1.0));
-    vec2 p = mix(home + aScatter.xy, home, f);
+    // (on a theme switch the order follows the distance from the toggle, and points are thrown straight away from it)
+    vec2 away = home - uWave;
+    float reach = clamp(length(away) / length(uPlane), 0.0, 1.0);
+    float order = mix(seed, clamp(mix(1.0 - reach, reach, uWaveIn) + (seed - 0.5) * 0.25, 0.0, 1.0), uWaveOn);
+    float f = smoothstep(0.0, 1.0, clamp(uForm * 1.7 - order * 0.7, 0.0, 1.0));
+    vec2 thrown = away / max(length(away), 0.001) * (260.0 + seed * 620.0);
+    vec2 p = mix(home + mix(aScatter.xy, thrown, uWaveOn), home, f);
 
     // idle: portrait points breathe a little, dust drifts in slow loops
     vec2 breathe = vec2(sin(uTime * 0.9 + seed * 40.0), cos(uTime * 0.8 + seed * 31.0)) * 1.4;
@@ -178,7 +191,8 @@ const FRAGMENT = /* glsl */ `
   }
 `;
 
-const Field = ({ data, light, wrapRef, onReady }) => {
+const Field = ({ images, light, wrapRef, onReady }) => {
+  const data = pointsFor(images, light); // cached per theme
   const size = useThree((s) => s.size);
   const gl = useThree((s) => s.gl);
   const form = useRef(0);
@@ -186,6 +200,10 @@ const Field = ({ data, light, wrapRef, onReady }) => {
   const told = useRef(false);
   // while the intro panel is up, hold the cloud scattered; it assembles as the panel fades ('intro-leaving')
   const go = useRef(!document.querySelector('[data-intro-shell]'));
+  // theme switch (utils/themeTransition.js): fly apart in the old ink, stay hidden while it changes, re-form in the new
+  const burst = useRef(false);
+  const formTime = useRef(2.8); // seconds to assemble
+  const wave = useRef({ x: 0, y: 0, on: 0 });
   const pointsRef = useRef(null);
 
   const material = useMemo(
@@ -204,6 +222,9 @@ const Field = ({ data, light, wrapRef, onReady }) => {
           uMouseOn: { value: 0 },
           uDpr: { value: 1 },
           uSizeScale: { value: 1 },
+          uWave: { value: new THREE.Vector2(0, 0) },
+          uWaveOn: { value: 0 },
+          uWaveIn: { value: 0 },
           uLight: { value: light ? 1 : 0 },
         },
       }),
@@ -215,6 +236,28 @@ const Field = ({ data, light, wrapRef, onReady }) => {
     window.addEventListener('intro-leaving', start);
     return () => window.removeEventListener('intro-leaving', start);
   }, []);
+
+  useEffect(() => {
+    const onBurst = (e) => {
+      const r = wrapRef.current?.getBoundingClientRect();
+      if (r) {
+        wave.current = {
+          x: ((e.detail.x - r.left) / r.width - 0.5) * size.width,
+          y: (0.5 - (e.detail.y - r.top) / r.height) * size.height,
+          on: 1,
+        };
+      }
+      burst.current = true;
+      formTime.current = 1.1;
+    };
+    const onForm = () => { burst.current = false; };
+    window.addEventListener('theme-burst', onBurst);
+    window.addEventListener('theme-form', onForm);
+    return () => {
+      window.removeEventListener('theme-burst', onBurst);
+      window.removeEventListener('theme-form', onForm);
+    };
+  }, [wrapRef, size.width, size.height]);
 
   // pointer -> plane pixels (origin at the centre, y up), measured against the wrapper so its CSS zoom is accounted for
   useEffect(() => {
@@ -244,8 +287,13 @@ const Field = ({ data, light, wrapRef, onReady }) => {
     u.uPlane.value.set(planeW, planeH);
     u.uSizeScale.value = Math.min(Math.max(planeW / 1600, 0.75), 1.8);
 
-    if (go.current) form.current = Math.min(form.current + dt / 2.8, 1);
+    const step = Math.min(dt, 0.1); // a long pause (tab switch, theme snapshot) must not skip the animation
+    if (burst.current) form.current = Math.max(form.current - step / 0.22, 0);
+    else if (go.current) form.current = Math.min(form.current + step / formTime.current, 1);
     u.uForm.value = form.current;
+    u.uWave.value.set(wave.current.x, wave.current.y);
+    u.uWaveOn.value = wave.current.on;
+    u.uWaveIn.value = burst.current ? 0 : 1;
 
     const m = mouse.current;
     m.on += (m.target - m.on) * Math.min(dt * 5, 1);
@@ -258,14 +306,19 @@ const Field = ({ data, light, wrapRef, onReady }) => {
     }
   });
 
+  // Set by hand rather than as JSX props: React's dev build compares changed props value by value, and walking these
+  // arrays (hundreds of thousands of numbers) froze the page for over a second on every theme switch.
+  useLayoutEffect(() => {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(data.home, 3));
+    geometry.setAttribute('aScatter', new THREE.BufferAttribute(data.scatter, 3));
+    geometry.setAttribute('aData', new THREE.BufferAttribute(data.data, 4));
+    pointsRef.current.geometry = geometry;
+    return () => geometry.dispose();
+  }, [data]);
+
   return (
-    <points ref={pointsRef} material={material} frustumCulled={false}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[data.home, 3]} />
-        <bufferAttribute attach="attributes-aScatter" args={[data.scatter, 3]} />
-        <bufferAttribute attach="attributes-aData" args={[data.data, 4]} />
-      </bufferGeometry>
-    </points>
+    <points ref={pointsRef} material={material} frustumCulled={false} />
   );
 };
 
@@ -279,7 +332,7 @@ class Boundary extends Component {
 
 const HeroParticles = ({ light = false, onReady, onFail }) => {
   const wrapRef = useRef(null);
-  const [data, setData] = useState(null);
+  const [images, setImages] = useState(null);
   const [active, setActive] = useState(true);
 
   // phones and reduced-motion visitors keep the plain painting
@@ -290,12 +343,21 @@ const HeroParticles = ({ light = false, onReady, onFail }) => {
 
   useEffect(() => {
     if (simple) { onFail?.(); return; }
-    let alive = true; // the parent remounts this component on a theme change, so data always starts empty
+    let alive = true;
     Promise.all([loadImage(heroUrl), loadImage(cutoutUrl)])
-      .then(([painting, cutout]) => { if (alive) setData(buildData(painting, cutout, light)); })
+      .then(([painting, cutout]) => { if (alive) setImages({ painting, cutout }); })
       .catch(() => onFail?.());
     return () => { alive = false; };
-  }, [simple, light]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [simple]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // have the other theme's points ready before anyone switches (building them blocks for a moment)
+  useEffect(() => {
+    if (!images) return;
+    const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1500));
+    const cancel = window.cancelIdleCallback ?? clearTimeout;
+    const id = idle(() => pointsFor(images, !light));
+    return () => cancel(id);
+  }, [images, light]);
 
   // pause drawing while the hero is off screen
   useEffect(() => {
@@ -309,7 +371,7 @@ const HeroParticles = ({ light = false, onReady, onFail }) => {
 
   return (
     <div ref={wrapRef} className="hero-particles pointer-events-none absolute inset-0" aria-hidden="true">
-      {data && (
+      {images && (
         <Boundary onFail={onFail}>
           <Canvas
             orthographic
@@ -320,7 +382,7 @@ const HeroParticles = ({ light = false, onReady, onFail }) => {
             flat
             style={{ pointerEvents: 'none' }}
           >
-            <Field data={data} light={light} wrapRef={wrapRef} onReady={onReady} />
+            <Field images={images} light={light} wrapRef={wrapRef} onReady={onReady} />
           </Canvas>
         </Boundary>
       )}

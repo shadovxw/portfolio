@@ -3,18 +3,20 @@ import StageTag from '../story/StageTag';
 import { Link, useNavigate } from 'react-router-dom';
 import { withViewTransition } from '../../utils/viewTransition';
 import HoloCard from '../ui/HoloCard';
+import DevdeckMark from '../ui/DevdeckMark';
 import BlurReveal from '../effects/BlurReveal';
 import { useSystem } from '../../hooks/useSystem';
-import { Github, ExternalLink, ArrowRight, LayoutGrid, Cloud, AudioLines, Hand, MessageSquare, TerminalSquare } from 'lucide-react';
+import { Github, ExternalLink, ArrowRight, LayoutGrid, Cloud, AudioLines, Hand, MessageSquare } from 'lucide-react';
 
 export const projects = [
   {
-    title: "SHADOVXW_CLOUD",
-    category: "DevOps & Cloud Infrastructure",
-    desc: "Designed and deployed a hybrid cloud platform combining Oracle Cloud (IaaS) with an on-prem Ubuntu server. Engineered secure connectivity using SSH reverse tunneling to overcome CGNAT, deployed containerized Nextcloud with NAS Storage, and implemented Nginx reverse proxy with SSL termination. Developed a portable VPN client for zero-trust remote access. Delivered a fully self-hosted, zero-cost cloud solution with complete data ownership and privacy.",
-    tech: ["Ubuntu Server", "Docker", "Nextcloud", "Nginx", "SSH", "Oracle Cloud (OCI)", "Cloudflare"],
-    github: "https://github.com/shadovxw",
-    website: "https://console.shadovxw.me"
+    title: "DEVDECK",
+    category: "Developer Tools & Desktop App",
+    desc: "A personal developer cockpit that sits alongside VS Code. One click starts any codebase's whole stack, with live logs, resource usage, databases and git across multiple GitHub accounts in one animated desktop app. It runs plugin-based security and build pipelines, builds and pushes Docker images, redeploys remote hosts with rollback, and exposes a read-only MCP connector so Claude Code can see what devdeck sees. A Go server with its own process supervisor drives a React + TypeScript UI, packaged with Wails as a Windows installer.",
+    tech: ["Golang", "React", "TypeScript", "SQLite", "Wails", "Docker", "MCP"],
+    github: "https://github.com/shadovxw/devdeck",
+    website: "#",
+    badge: "Flagship"
   },
   {
     title: "Echo",
@@ -41,25 +43,24 @@ export const projects = [
     website: "https://blablaverse.shadovxw.me"
   },
   {
-    title: "DEVDECK",
-    category: "Developer Tools & Desktop App",
-    desc: "A personal developer cockpit that sits alongside VS Code. One click starts any codebase's whole stack, with live logs, resource usage, databases and git across multiple GitHub accounts in one animated desktop app. It runs plugin-based security and build pipelines, builds and pushes Docker images, redeploys remote hosts with rollback, and exposes a read-only MCP connector so Claude Code can see what devdeck sees. A Go server with its own process supervisor drives a React + TypeScript UI, packaged with Wails as a Windows installer.",
-    tech: ["Golang", "React", "TypeScript", "SQLite", "Wails", "Docker", "MCP"],
-    github: "https://github.com/shadovxw/devdeck",
-    website: "#",
-    badge: "Flagship"
+    title: "SHADOVXW_CLOUD",
+    category: "DevOps & Cloud Infrastructure",
+    desc: "Designed and deployed a hybrid cloud platform combining Oracle Cloud (IaaS) with an on-prem Ubuntu server. Engineered secure connectivity using SSH reverse tunneling to overcome CGNAT, deployed containerized Nextcloud with NAS Storage, and implemented Nginx reverse proxy with SSL termination. Developed a portable VPN client for zero-trust remote access. Delivered a fully self-hosted, zero-cost cloud solution with complete data ownership and privacy.",
+    tech: ["Ubuntu Server", "Docker", "Nextcloud", "Nginx", "SSH", "Oracle Cloud (OCI)", "Cloudflare"],
+    github: "https://github.com/shadovxw",
+    website: "https://console.shadovxw.me"
   }
 ];
 
 // Placeholder artwork per project until real screenshots or clips exist.
-// Add `image: someImport` to a project above to show that instead.
+// Add `image: someImport` to a project above to show that instead; `logo` here takes the project's own mark.
 const GRID = 'linear-gradient(color-mix(in srgb, var(--color-fg) 6%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--color-fg) 6%, transparent) 1px, transparent 1px)';
 const VISUALS = {
   SHADOVXW_CLOUD: { icon: Cloud, gradient: 'from-cyan-500/30 via-blue-700/20', pattern: GRID, size: '24px 24px' },
   Echo: { icon: AudioLines, gradient: 'from-blue-500/30 via-sky-700/20', pattern: 'repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-fg) 12%, transparent) 0 3px, transparent 3px 9px)', size: 'auto' },
   'WAVE DRIVE': { icon: Hand, gradient: 'from-emerald-500/25 via-cyan-700/20', pattern: 'radial-gradient(color-mix(in srgb, var(--color-fg) 20%, transparent) 1px, transparent 1px)', size: '14px 14px' },
   BLABLAVERSE: { icon: MessageSquare, gradient: 'from-sky-500/30 via-cyan-700/20', pattern: 'repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-fg) 6%, transparent) 0 1px, transparent 1px 10px)', size: 'auto' },
-  DEVDECK: { icon: TerminalSquare, gradient: 'from-violet-500/25 via-cyan-700/20', pattern: GRID, size: '32px 32px' },
+  DEVDECK: { logo: DevdeckMark, gradient: 'from-violet-500/10 via-transparent', pattern: GRID, size: '32px 32px' },
 };
 
 const FADE_MASK = 'radial-gradient(ellipse at center, #000 30%, transparent 85%)';
@@ -79,11 +80,15 @@ const ProjectVisual = ({ proj, className = '' }) => {
             className="absolute inset-0"
             style={{ backgroundImage: v.pattern, backgroundSize: v.size, maskImage: FADE_MASK, WebkitMaskImage: FADE_MASK }}
           />
-          <Icon
-            size={72}
-            strokeWidth={1.25}
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-fg/70 transition-transform duration-500 group-hover:scale-110"
-          />
+          {v.logo ? (
+            <v.logo className="absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 transition-transform duration-500 group-hover:scale-110 md:h-40 md:w-40" />
+          ) : (
+            <Icon
+              size={72}
+              strokeWidth={1.25}
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-fg/70 transition-transform duration-500 group-hover:scale-110"
+            />
+          )}
         </>
       )}
       <span className="absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.2em] text-fg/50">
@@ -113,7 +118,7 @@ const ProjectSection = () => {
 
       {/* Section Header */}
       <BlurReveal className="mb-20" blur={4} y={16} duration={0.7}>
-        <div className="flex flex-wrap items-center gap-4 mb-4">
+        <div data-flip className="flex flex-wrap items-center gap-4 mb-4">
           <StageTag index={1} />
           <h2 className="text-sm font-bold tracking-[0.5em] text-cyan-400 uppercase">Archives</h2>
           <div className="h-[1px] w-12 bg-cyan-900" />
@@ -121,7 +126,7 @@ const ProjectSection = () => {
             TOTAL_RECORDS: {projects.length.toString().padStart(2, '0')}
           </span>
         </div>
-        <h3 className="text-5xl md:text-8xl font-black text-fg uppercase tracking-tighter">
+        <h3 data-flip className="text-5xl md:text-8xl font-black text-fg uppercase tracking-tighter">
           Selected <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 to-purple-600">Works</span>
         </h3>
       </BlurReveal>

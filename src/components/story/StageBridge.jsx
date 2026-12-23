@@ -31,7 +31,7 @@ const StageBridge = ({ from, note }) => {
 
   return (
     <div ref={ref} className="relative z-10 flex justify-center bg-page px-6 py-10 md:py-14">
-      <div className="flex flex-col items-center text-center font-mono uppercase">
+      <div data-flip className="flex flex-col items-center text-center font-mono uppercase">
         {/* closing line for the stage just read */}
         <p
           className={`text-[10px] md:text-[11px] tracking-[0.25em] text-fg/35 transition-all duration-700 ${seen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'}`}

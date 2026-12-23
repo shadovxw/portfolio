@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Mail, Sun, Moon } from 'lucide-react';
-import { modKeyLabel } from '../../utils/platform';
 import { useSystem } from '../../hooks/useSystem';
 import { THEME_TOGGLE } from '../../utils/features';
 import HackerText from '../effects/HackerText';
@@ -16,8 +15,7 @@ const TopNav = ({ show = true }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [triggerGlitch, setTriggerGlitch] = useState(false);
   const [mobileHover, setMobileHover] = useState(''); // Tracking hover specifically for mobile
-  const [hovered, setHovered] = useState(null); // desktop pill follows the pointer, then settles back on the active section
-  const mod = modKeyLabel();
+  const [hovered, setHovered] = useState(null); // desktop underline follows the pointer, then settles back on the active section
 
   const { playHover, playClick, isLight, toggleTheme } = useSystem();
   const navigate = useNavigate();
@@ -72,8 +70,8 @@ const TopNav = ({ show = true }) => {
 
   return (
     <>
-      <nav style={{ viewTransitionName: 'site-nav' }} className={`fixed top-0 w-full p-4 sm:p-6 md:p-8 lg:p-10 z-[200] flex justify-between items-center border-b transition-all duration-1000 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10 pointer-events-none'
-        } ${scrolled ? 'bg-void/60 backdrop-blur-md border-fg/5 py-3 sm:py-3 md:py-3 lg:py-3' : 'border-transparent'}`}>
+      <nav style={{ viewTransitionName: 'site-nav' }} className={`fixed top-0 w-full p-4 sm:p-6 md:p-8 lg:p-10 z-[200] flex justify-between items-center transition-all duration-1000 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10 pointer-events-none'
+        } ${scrolled ? 'bg-void/60 backdrop-blur-md py-3 sm:py-3 md:py-3 lg:py-3' : ''}`}>
 
         <Link
           to="/"
@@ -99,7 +97,7 @@ const TopNav = ({ show = true }) => {
 
         {/* DESKTOP NAV */}
         <div
-          className="hidden md:flex items-center bg-void/40 backdrop-blur-xl border border-fg/10 rounded-full p-1"
+          className="hidden md:flex items-center bg-void/40 backdrop-blur-xl rounded-md p-1"
           onMouseLeave={() => setHovered(null)}
         >
           {navLinks.map((item) => {
@@ -115,46 +113,36 @@ const TopNav = ({ show = true }) => {
                 onMouseEnter={() => { setHovered(id); playHover(); }}
                 onFocus={() => setHovered(id)}
                 onBlur={() => setHovered(null)}
-                className={`relative px-4 lg:px-6 py-2.5 lg:py-3 text-xs lg:text-sm font-bold uppercase tracking-widest rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-purple-400/60 ${isActive ? 'text-purple-300' : lit ? 'text-fg' : 'text-gray-400'}`}
+                className={`relative px-4 lg:px-6 py-2.5 lg:py-3 text-xs lg:text-sm font-bold uppercase tracking-widest rounded-md transition-colors outline-none focus-visible:ring-2 focus-visible:ring-purple-400/60 ${isActive ? 'text-purple-300' : lit ? 'text-fg' : 'text-gray-400'}`}
               >
-                {/* one pill glides between items as you hover, and rests on the active section */}
+                <HackerText label={item} />
+                {/* word-wide underline: follows the pointer, then settles back under the active section */}
                 {lit && (
                   <motion.span
-                    layoutId="navPill"
+                    layoutId="navUnderline"
                     aria-hidden="true"
-                    className="absolute inset-0 -z-10 rounded-full bg-fg/10"
+                    className="absolute inset-x-4 bottom-1 h-0.5 bg-purple-400 lg:inset-x-6"
                     transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                   />
                 )}
-                <HackerText label={item} />
-                {isActive && <span aria-hidden="true" className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-purple-400" />}
               </a>
             );
           })}
 
-          {/* theme toggle: cyberpunk <-> light (hidden for now: utils/features.js) */}
+          {/* theme toggle: sun in the dark theme, moon in the light one */}
           {THEME_TOGGLE && <button
             type="button"
+            data-theme-toggle
             onClick={() => { playClick(); toggleTheme(); }}
             aria-label={isLight ? 'Switch to cyberpunk theme' : 'Switch to light theme'}
             title={isLight ? 'Cyberpunk theme' : 'Light theme'}
-            className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-fg/10 hover:text-fg"
+            className="mx-1 inline-flex h-9 w-9 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-fg/10 hover:text-fg"
           >
             {isLight ? <Moon size={15} aria-hidden="true" /> : <Sun size={15} aria-hidden="true" />}
           </button>}
 
-          {/* shortcut hint for the command palette */}
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent('open-palette'))}
-            aria-label="Open command palette"
-            className="mx-1 hidden items-center rounded-md border border-fg/15 px-1.5 py-1 font-mono text-[10px] tracking-wider text-gray-400 transition-colors hover:border-purple-500/50 hover:text-fg lg:inline-flex"
-          >
-            {mod} K
-          </button>
-
           {/* opens the contact modal rather than scrolling, so it carries an icon */}
-          <button onClick={() => setIsContactOpen(true)} className="ml-1 lg:ml-2 inline-flex items-center gap-2 px-5 lg:px-8 py-2.5 lg:py-3 bg-fg text-void text-[10px] lg:text-xs font-black rounded-full uppercase hover:bg-purple-300 transition-colors">
+          <button onClick={() => setIsContactOpen(true)} className="ml-1 lg:ml-2 inline-flex items-center gap-2 px-5 lg:px-8 py-2.5 lg:py-3 bg-fg text-void text-[10px] lg:text-xs font-black rounded-md uppercase hover:bg-purple-300 transition-colors">
             <Mail size={13} aria-hidden="true" />
             Contact
           </button>
@@ -189,10 +177,12 @@ const TopNav = ({ show = true }) => {
                 </a>
               );
             })}
-            <button id="nav-contact-link" onClick={() => { setIsContactOpen(true); setIsMenuOpen(false); }} className="mt-6 sm:mt-10 px-10 sm:px-12 py-4 sm:py-5 bg-fg text-void font-black uppercase text-sm rounded-full hover:bg-purple-300 transition-colors">Contact</button>
+            <button id="nav-contact-link" onClick={() => { setIsContactOpen(true); setIsMenuOpen(false); }} className="mt-6 sm:mt-10 px-10 sm:px-12 py-4 sm:py-5 bg-fg text-void font-black uppercase text-sm rounded-md hover:bg-purple-300 transition-colors">Contact</button>
             {THEME_TOGGLE && <button
               type="button"
-              onClick={() => { playClick(); toggleTheme(); }}
+              data-theme-toggle
+              // close the menu first, so the switch plays on the page instead of behind it
+              onClick={() => { playClick(); setIsMenuOpen(false); toggleTheme(); }}
               className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.3em] text-fg/50 transition-colors hover:text-fg"
             >
               {isLight ? <Moon size={14} aria-hidden="true" /> : <Sun size={14} aria-hidden="true" />}

@@ -195,7 +195,7 @@ const LandingPage = () => {
 
         {/* Background Image (Static, Clean) */}
         <div className={`absolute inset-0 z-0 ${glitch ? 'hero-glitch' : ''}`}>
-          <div className={`relative w-full h-full light:bg-page transition-transform duration-[20s] ease-linear transform ${showLandingContent ? 'scale-110' : 'scale-100'}`}>
+          <div className={`hero-zoom relative w-full h-full light:bg-page transition-transform duration-[20s] ease-linear transform ${showLandingContent ? 'scale-110' : 'scale-100'}`}>
             <img
               src={heroImage}
               alt="Background"
@@ -215,10 +215,9 @@ const LandingPage = () => {
                 style={{ opacity: 'var(--spot)', WebkitMaskImage: spotMask, maskImage: spotMask }}
               />
             )}
-            {/* Particle version of the painting: portrait + dust. Remounts when the theme changes. */}
+            {/* Particle version of the painting: portrait + dust. Stays mounted across a theme change and re-inks itself. */}
             <Suspense fallback={null}>
               <HeroParticles
-                key={isLight ? 'light' : 'dark'}
                 light={isLight}
                 onReady={() => setParticlesReady(true)}
                 onFail={() => setParticlesReady(false)}
@@ -247,7 +246,7 @@ const LandingPage = () => {
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[180px] bg-gradient-to-b from-transparent to-page" />
 
         {/* Scroll cue: tells a first-time visitor the page continues, and how (the rail on the right shows the stages) */}
-        <div className={`pointer-events-none absolute bottom-8 left-1/2 z-20 hidden -translate-x-1/2 flex-col items-center gap-3 md:flex transition-opacity duration-1000 delay-[1400ms] ${showLandingContent ? 'opacity-100' : 'opacity-0'}`}>
+        <div data-flip className={`pointer-events-none absolute bottom-8 left-1/2 z-20 hidden -translate-x-1/2 flex-col items-center gap-3 md:flex transition-opacity duration-1000 delay-[1400ms] ${showLandingContent ? 'opacity-100' : 'opacity-0'}`}>
           <span className="relative flex h-9 w-[22px] justify-center rounded-full border border-fg/25">
             <span className="scroll-cue-wheel mt-2 h-2 w-[2px] rounded-full bg-cyan-400" />
           </span>
@@ -271,12 +270,12 @@ const LandingPage = () => {
         <div className={`relative z-20 h-full w-full flex flex-col justify-end items-start px-8 pb-12 md:px-16 lg:px-24 md:justify-center md:pt-32 md:pb-12 transition-all duration-1000 ${showLandingContent ? 'opacity-100' : 'opacity-0'}`}>
 
           <main className="max-w-6xl text-left">
-            <p className={`text-[11px] md:text-xs text-cyan-400 font-bold mb-4 tracking-[0.35em] uppercase transition-all duration-1000 delay-500 ${showLandingContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+            <p data-flip className={`w-fit text-[11px] md:text-xs text-cyan-400 font-bold mb-4 tracking-[0.35em] uppercase transition-all duration-1000 delay-500 ${showLandingContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
               Software Engineer · Systems & Infrastructure
             </p>
 
             {/* Focal point: the name */}
-            <h1 className={`text-5xl md:text-7xl lg:text-7xl xl:text-8xl lg:whitespace-nowrap font-black tracking-tighter leading-[0.95] mb-5 transition-all duration-1000 delay-[600ms] ${showLandingContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+            <h1 data-flip className={`w-fit text-5xl md:text-7xl lg:text-7xl xl:text-8xl lg:whitespace-nowrap font-black tracking-tighter leading-[0.95] mb-5 transition-all duration-1000 delay-[600ms] ${showLandingContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
               <HyperText text="Vrishank" className="inline-block" />{' '}
               <br className="lg:hidden" />
               <HyperText text="Warrier" className="inline-block" />
@@ -284,7 +283,7 @@ const LandingPage = () => {
             </h1>
 
             {/* Rotating tagline (fixed height so the scramble never shifts the layout) */}
-            <div className="relative h-[3.75rem] md:h-[3rem] lg:h-[3.5rem] mb-6 flex justify-start w-full">
+            <div data-flip className="relative h-[3.75rem] md:h-[3rem] lg:h-[3.5rem] mb-6 flex justify-start w-full">
               <h2 className="text-lg md:text-xl lg:text-3xl font-medium leading-relaxed text-fg">
                 <FlickeringHeadline
                   phrases={HERO_PHRASES}
@@ -296,12 +295,13 @@ const LandingPage = () => {
             {/* Calls to action */}
             <div className={`flex flex-wrap items-center gap-3 transition-all duration-1000 delay-[900ms] ${showLandingContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
               <a
+                data-flip
                 href="#projects"
                 className="inline-flex h-11 items-center px-8 rounded-md bg-fg text-void font-mono text-[13px] font-bold uppercase tracking-[0.2em] transition-colors hover:bg-cyan-400"
               >
                 View projects
               </a>
-              <span className="group/resume relative inline-flex">
+              <span data-flip className="group/resume relative inline-flex">
                 <a
                   href={resumeFile}
                   download="Vrishank_Warrier_Resume.pdf"
