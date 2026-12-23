@@ -133,6 +133,7 @@ const TopNav = ({ show = true }) => {
           {/* theme toggle: sun in the dark theme, moon in the light one */}
           {THEME_TOGGLE && <button
             type="button"
+            data-theme-toggle
             onClick={() => { playClick(); toggleTheme(); }}
             aria-label={isLight ? 'Switch to cyberpunk theme' : 'Switch to light theme'}
             title={isLight ? 'Cyberpunk theme' : 'Light theme'}
@@ -180,6 +181,7 @@ const TopNav = ({ show = true }) => {
             <button id="nav-contact-link" onClick={() => { setIsContactOpen(true); setIsMenuOpen(false); }} className="mt-6 sm:mt-10 px-10 sm:px-12 py-4 sm:py-5 bg-fg text-void font-black uppercase text-sm rounded-full hover:bg-purple-300 transition-colors">Contact</button>
             {THEME_TOGGLE && <button
               type="button"
+              data-theme-toggle
               // close the menu first, so the switch plays on the page instead of behind it
               onClick={() => { playClick(); setIsMenuOpen(false); toggleTheme(); }}
               className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.3em] text-fg/50 transition-colors hover:text-fg"
