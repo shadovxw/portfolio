@@ -224,10 +224,10 @@ const ExperienceSection = () => {
       <div className="relative z-10 mb-24 text-center">
         <BlurReveal>
           <StageTag index={3} className="mb-4" />
-          <h2 className="text-sm font-bold tracking-[0.5em] text-gray-500 uppercase mb-4">The Journey</h2>
+          <h2 data-flip className="text-sm font-bold tracking-[0.5em] text-gray-500 uppercase mb-4">The Journey</h2>
         </BlurReveal>
         <BlurReveal delay={0.2}>
-          <div className="text-4xl md:text-6xl font-black text-fg uppercase tracking-tighter">
+          <div data-flip className="text-4xl md:text-6xl font-black text-fg uppercase tracking-tighter">
             Experience <span className="text-neutral-700">& Education</span>
           </div>
         </BlurReveal>

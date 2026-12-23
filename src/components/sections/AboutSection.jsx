@@ -67,7 +67,7 @@ const ProfileHeaderSection = () => {
           {/* Left Side - Text Content */}
           {/* z-30 + a width cap on large screens keep the text clear of (and above) the knot */}
           <div className="relative z-30 max-w-4xl w-full lg:max-w-[46%]">
-            <div className="relative mb-6 md:mb-8 pl-4 md:pl-8">
+            <div data-flip className="relative mb-6 md:mb-8 pl-4 md:pl-8">
               <motion.span
                 aria-hidden="true"
                 className="absolute left-0 top-0 h-full w-[1.5px] origin-top bg-cyan-200 shadow-[0_0_10px_2px_rgb(34_211_238/0.6)]"
@@ -86,7 +86,7 @@ const ProfileHeaderSection = () => {
               </BlurReveal>
             </div>
 
-            <div className="text-sm md:text-2xl font-bold leading-relaxed text-gray-500 w-full">
+            <div data-flip className="text-sm md:text-2xl font-bold leading-relaxed text-gray-500 w-full">
               <TextReveal text={PHILOSOPHY_TEXT} />
             </div>
           </div>
@@ -236,6 +236,7 @@ const HorizontalCardsSection = () => {
         <div ref={trackRef} className="flex items-stretch gap-4 pl-6 pr-[20vw] will-change-transform md:gap-12 md:pl-20">
           {CARDS.map((card, i) => (
             <article
+              data-flip
               key={card.index}
               ref={(el) => { cardRefs.current[i] = el; }}
               className="relative w-[82vw] shrink-0 overflow-hidden rounded-none bg-neutral-950 p-6 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9),0_0_36px_-14px_rgba(255,255,255,0.10)] transition-shadow duration-500 hover:shadow-[0_18px_44px_-16px_rgba(0,0,0,1),0_0_48px_-10px_rgba(6,182,212,0.35)] md:w-[720px] md:p-12"

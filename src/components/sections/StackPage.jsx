@@ -130,6 +130,7 @@ const TiltCard = ({ group, delay }) => {
   return (
     <motion.div
       ref={ref}
+      data-flip
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={{
@@ -197,7 +198,7 @@ const StackPage = () => {
     >
       {/* Header Section (same shape as Projects) */}
       <BlurReveal className="mb-16" blur={4} y={16} duration={0.7}>
-        <div className="flex flex-wrap items-center gap-4 mb-4">
+        <div data-flip className="flex flex-wrap items-center gap-4 mb-4">
           <StageTag index={2} />
           <h2 className="text-sm font-bold tracking-[0.5em] text-cyan-400 uppercase">Toolchain</h2>
           <div className="h-[1px] w-12 bg-cyan-900" />
@@ -205,11 +206,11 @@ const StackPage = () => {
             MODULES: <CountUp to={MODULE_COUNT} />
           </span>
         </div>
-        <h3 className="text-5xl md:text-8xl font-black text-fg uppercase tracking-tighter">
+        <h3 data-flip className="text-5xl md:text-8xl font-black text-fg uppercase tracking-tighter">
           The <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 to-purple-600">Stack</span>
         </h3>
-        <p className="font-mono text-sm text-cyan-400/80 mt-6">$ stack --list --verbose</p>
-        <p className="text-fg/70 max-w-2xl text-lg md:text-xl mt-3">
+        <p data-flip className="font-mono text-sm text-cyan-400/80 mt-6">$ stack --list --verbose</p>
+        <p data-flip className="text-fg/70 max-w-2xl text-lg md:text-xl mt-3">
           A collection of technologies I’ve learned, worked with, and continue to improve through hands-on projects.
         </p>
       </BlurReveal>

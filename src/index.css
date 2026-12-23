@@ -787,11 +787,18 @@ html[data-theme="light"] .collab-gradient {
   background-image: linear-gradient(90deg, var(--color-fg) 0%, var(--color-fg) 40%, var(--color-cyan-400) 70%, var(--color-purple-400) 100%);
 }
 
-/* ===================== THEME SWITCH (a calm crossfade) =====================
-   setTheme runs inside a view transition marked html[data-vt="theme"], which replaces the
-   route-change glitch animation with a plain fade. */
-html[data-vt="theme"]::view-transition-old(root) { animation: themeOut 420ms ease both; }
-html[data-vt="theme"]::view-transition-new(root) { animation: themeIn 420ms ease both; }
-html[data-vt="theme"]::view-transition-group(*) { animation-duration: 420ms; }
-@keyframes themeOut { to { opacity: 0; } }
-@keyframes themeIn { from { opacity: 0; } }
+/* ===================== THEME SWITCH =====================
+   Each component, then the background, switches off and on like an old TV. The motion is in utils/themeTransition.js;
+   here: no default fades, the old background on top of the new one until it collapses, and the pinned UI joins in. */
+html[data-vt="theme"]::view-transition-group(*),
+html[data-vt="theme"]::view-transition-old(*),
+html[data-vt="theme"]::view-transition-new(*),
+html[data-vt="theme"]::view-transition-old(root),
+html[data-vt="theme"]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-vt="theme"]::view-transition-old(root) { z-index: 1; }
+html[data-vt="theme"]::view-transition-old(site-nav),
+html[data-vt="theme"]::view-transition-old(sys-monitor),
+html[data-vt="theme"]::view-transition-old(cmdk-hint),
+html[data-vt="theme"]::view-transition-old(scroll-ring) { display: block; }
+/* colours must land at once, or they would still be tweening inside the new snapshots (the hero's slow zoom keeps going) */
+html[data-vt="theme"] *:not(.hero-zoom) { transition: none !important; }

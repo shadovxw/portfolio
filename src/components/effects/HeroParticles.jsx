@@ -110,6 +110,11 @@ const buildData = (painting, cutout, light) => {
   };
 };
 
+// point data per theme; the source images never change, so it is built once per theme
+const cache = {};
+const pointsFor = ({ painting, cutout }, light) =>
+  (cache[light ? 'light' : 'dark'] ??= buildData(painting, cutout, light));
+
 const VERTEX = /* glsl */ `
   attribute vec3 aScatter;
   attribute vec4 aData;   // x: tone, y: seed, z: kind (0 portrait, 1 dust), w: size
@@ -186,6 +191,9 @@ const Field = ({ data, light, wrapRef, onReady }) => {
   const told = useRef(false);
   // while the intro panel is up, hold the cloud scattered; it assembles as the panel fades ('intro-leaving')
   const go = useRef(!document.querySelector('[data-intro-shell]'));
+  // theme switch (utils/themeTransition.js): fly apart in the old ink, stay hidden while it changes, re-form in the new
+  const burst = useRef(false);
+  const formTime = useRef(2.8); // seconds to assemble
   const pointsRef = useRef(null);
 
   const material = useMemo(
@@ -216,6 +224,17 @@ const Field = ({ data, light, wrapRef, onReady }) => {
     return () => window.removeEventListener('intro-leaving', start);
   }, []);
 
+  useEffect(() => {
+    const onBurst = () => { burst.current = true; formTime.current = 1.6; };
+    const onForm = () => { burst.current = false; };
+    window.addEventListener('theme-burst', onBurst);
+    window.addEventListener('theme-form', onForm);
+    return () => {
+      window.removeEventListener('theme-burst', onBurst);
+      window.removeEventListener('theme-form', onForm);
+    };
+  }, []);
+
   // pointer -> plane pixels (origin at the centre, y up), measured against the wrapper so its CSS zoom is accounted for
   useEffect(() => {
     const onMove = (e) => {
@@ -244,7 +263,9 @@ const Field = ({ data, light, wrapRef, onReady }) => {
     u.uPlane.value.set(planeW, planeH);
     u.uSizeScale.value = Math.min(Math.max(planeW / 1600, 0.75), 1.8);
 
-    if (go.current) form.current = Math.min(form.current + dt / 2.8, 1);
+    const step = Math.min(dt, 0.1); // a long pause (tab switch, theme snapshot) must not skip the animation
+    if (burst.current) form.current = Math.max(form.current - step / 0.38, 0);
+    else if (go.current) form.current = Math.min(form.current + step / formTime.current, 1);
     u.uForm.value = form.current;
 
     const m = mouse.current;
@@ -260,7 +281,8 @@ const Field = ({ data, light, wrapRef, onReady }) => {
 
   return (
     <points ref={pointsRef} material={material} frustumCulled={false}>
-      <bufferGeometry>
+      {/* the two themes have different point counts, so the geometry is rebuilt, not updated */}
+      <bufferGeometry key={light ? 'light' : 'dark'}>
         <bufferAttribute attach="attributes-position" args={[data.home, 3]} />
         <bufferAttribute attach="attributes-aScatter" args={[data.scatter, 3]} />
         <bufferAttribute attach="attributes-aData" args={[data.data, 4]} />
@@ -279,7 +301,7 @@ class Boundary extends Component {
 
 const HeroParticles = ({ light = false, onReady, onFail }) => {
   const wrapRef = useRef(null);
-  const [data, setData] = useState(null);
+  const [images, setImages] = useState(null);
   const [active, setActive] = useState(true);
 
   // phones and reduced-motion visitors keep the plain painting
@@ -290,12 +312,23 @@ const HeroParticles = ({ light = false, onReady, onFail }) => {
 
   useEffect(() => {
     if (simple) { onFail?.(); return; }
-    let alive = true; // the parent remounts this component on a theme change, so data always starts empty
+    let alive = true;
     Promise.all([loadImage(heroUrl), loadImage(cutoutUrl)])
-      .then(([painting, cutout]) => { if (alive) setData(buildData(painting, cutout, light)); })
+      .then(([painting, cutout]) => { if (alive) setImages({ painting, cutout }); })
       .catch(() => onFail?.());
     return () => { alive = false; };
-  }, [simple, light]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [simple]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const data = useMemo(() => images && pointsFor(images, light), [images, light]);
+
+  // have the other theme's points ready before anyone switches (building them blocks for a moment)
+  useEffect(() => {
+    if (!images) return;
+    const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1500));
+    const cancel = window.cancelIdleCallback ?? clearTimeout;
+    const id = idle(() => pointsFor(images, !light));
+    return () => cancel(id);
+  }, [images, light]);
 
   // pause drawing while the hero is off screen
   useEffect(() => {

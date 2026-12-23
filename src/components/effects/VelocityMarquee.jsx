@@ -70,7 +70,7 @@ const VelocityMarquee = () => {
   }, []);
 
   return (
-    <div data-swarm-skip className="relative w-full h-[120px] md:h-[190px] overflow-hidden flex items-center bg-page border-y border-fg/5">
+    <div data-swarm-skip data-flip className="relative w-full h-[120px] md:h-[190px] overflow-hidden flex items-center bg-page border-y border-fg/5">
 
       {/* The Slider Container */}
       <div ref={slider} className="absolute whitespace-nowrap flex">

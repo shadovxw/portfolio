@@ -141,11 +141,12 @@ const Footer = () => {
       {/* 2. MAIN CALL TO ACTION (CENTERED) */}
       <div className="relative z-10 flex-grow flex flex-col justify-center items-center text-center px-4">
         <StageTag index={5} className="mb-4" />
-        <p className="text-cyan-500 font-mono text-[10px] tracking-[0.5em] uppercase mb-6 animate-pulse">
+        <p data-flip className="text-cyan-500 font-mono text-[10px] tracking-[0.5em] uppercase mb-6 animate-pulse">
           Transmission End // Initialize Connection
         </p>
 
         <motion.h2
+          data-flip
           className="text-4xl sm:text-6xl md:text-9xl font-black tracking-tighter mb-8"
           variants={headline}
           initial="hidden"
@@ -157,7 +158,7 @@ const Footer = () => {
         </motion.h2>
 
         {/* links as chips: the most-clicked things in this section */}
-        <div className="flex flex-wrap items-center justify-center gap-3">
+        <div data-flip className="flex flex-wrap items-center justify-center gap-3">
           {socialLinks.map(({ name, url, Icon }) => (
             <a
               key={name}
@@ -178,12 +179,14 @@ const Footer = () => {
         </div>
 
         {/* Functional contact form */}
-        <ContactForm onSent={handleSent} fallbackEmail={contactInfo.email} />
+        <div data-flip className="flex w-full justify-center">
+          <ContactForm onSent={handleSent} fallbackEmail={contactInfo.email} />
+        </div>
       </div>
 
       {/* 3. INTEGRATED SYSTEM TERMINAL (BOTTOM) */}
       <div className="relative z-20 w-full max-w-[704px] mx-auto px-4 pb-8">
-        <div className="bg-neutral-900/80 backdrop-blur-xl border border-fg/10 rounded-xl overflow-hidden shadow-[0_-20px_50px_rgba(0,0,0,0.5)]">
+        <div data-flip className="bg-neutral-900/80 backdrop-blur-xl border border-fg/10 rounded-xl overflow-hidden shadow-[0_-20px_50px_rgba(0,0,0,0.5)]">
           {/* Terminal Top Bar */}
           <div className="bg-neutral-800/50 px-4 py-2 flex items-center justify-between border-b border-fg/5">
             <div className="flex gap-2">

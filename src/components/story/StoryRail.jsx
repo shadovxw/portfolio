@@ -142,6 +142,7 @@ const StoryRail = ({ show = true }) => {
       <nav
         data-swarm-skip=""
         aria-label="Page sections"
+        data-flip
         className={`story-rail group/rail fixed right-3 lg:right-5 top-1/2 z-[60] hidden h-[62vh] -translate-y-1/2 md:flex flex-col items-end transition-opacity duration-1000 ${show ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
       >
         {/* header */}

@@ -113,7 +113,7 @@ const ProjectSection = () => {
 
       {/* Section Header */}
       <BlurReveal className="mb-20" blur={4} y={16} duration={0.7}>
-        <div className="flex flex-wrap items-center gap-4 mb-4">
+        <div data-flip className="flex flex-wrap items-center gap-4 mb-4">
           <StageTag index={1} />
           <h2 className="text-sm font-bold tracking-[0.5em] text-cyan-400 uppercase">Archives</h2>
           <div className="h-[1px] w-12 bg-cyan-900" />
@@ -121,7 +121,7 @@ const ProjectSection = () => {
             TOTAL_RECORDS: {projects.length.toString().padStart(2, '0')}
           </span>
         </div>
-        <h3 className="text-5xl md:text-8xl font-black text-fg uppercase tracking-tighter">
+        <h3 data-flip className="text-5xl md:text-8xl font-black text-fg uppercase tracking-tighter">
           Selected <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 to-purple-600">Works</span>
         </h3>
       </BlurReveal>

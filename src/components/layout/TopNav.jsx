@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Mail, Sun, Moon } from 'lucide-react';
-import { modKeyLabel } from '../../utils/platform';
 import { useSystem } from '../../hooks/useSystem';
 import { THEME_TOGGLE } from '../../utils/features';
 import HackerText from '../effects/HackerText';
@@ -17,7 +16,6 @@ const TopNav = ({ show = true }) => {
   const [triggerGlitch, setTriggerGlitch] = useState(false);
   const [mobileHover, setMobileHover] = useState(''); // Tracking hover specifically for mobile
   const [hovered, setHovered] = useState(null); // desktop pill follows the pointer, then settles back on the active section
-  const mod = modKeyLabel();
 
   const { playHover, playClick, isLight, toggleTheme } = useSystem();
   const navigate = useNavigate();
@@ -132,26 +130,16 @@ const TopNav = ({ show = true }) => {
             );
           })}
 
-          {/* theme toggle: cyberpunk <-> light (hidden for now: utils/features.js) */}
+          {/* theme toggle: sun in the dark theme, moon in the light one */}
           {THEME_TOGGLE && <button
             type="button"
             onClick={() => { playClick(); toggleTheme(); }}
             aria-label={isLight ? 'Switch to cyberpunk theme' : 'Switch to light theme'}
             title={isLight ? 'Cyberpunk theme' : 'Light theme'}
-            className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-fg/10 hover:text-fg"
+            className="mx-1 inline-flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-fg/10 hover:text-fg"
           >
             {isLight ? <Moon size={15} aria-hidden="true" /> : <Sun size={15} aria-hidden="true" />}
           </button>}
-
-          {/* shortcut hint for the command palette */}
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent('open-palette'))}
-            aria-label="Open command palette"
-            className="mx-1 hidden items-center rounded-md border border-fg/15 px-1.5 py-1 font-mono text-[10px] tracking-wider text-gray-400 transition-colors hover:border-purple-500/50 hover:text-fg lg:inline-flex"
-          >
-            {mod} K
-          </button>
 
           {/* opens the contact modal rather than scrolling, so it carries an icon */}
           <button onClick={() => setIsContactOpen(true)} className="ml-1 lg:ml-2 inline-flex items-center gap-2 px-5 lg:px-8 py-2.5 lg:py-3 bg-fg text-void text-[10px] lg:text-xs font-black rounded-full uppercase hover:bg-purple-300 transition-colors">
@@ -192,7 +180,8 @@ const TopNav = ({ show = true }) => {
             <button id="nav-contact-link" onClick={() => { setIsContactOpen(true); setIsMenuOpen(false); }} className="mt-6 sm:mt-10 px-10 sm:px-12 py-4 sm:py-5 bg-fg text-void font-black uppercase text-sm rounded-full hover:bg-purple-300 transition-colors">Contact</button>
             {THEME_TOGGLE && <button
               type="button"
-              onClick={() => { playClick(); toggleTheme(); }}
+              // close the menu first, so the switch plays on the page instead of behind it
+              onClick={() => { playClick(); setIsMenuOpen(false); toggleTheme(); }}
               className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.3em] text-fg/50 transition-colors hover:text-fg"
             >
               {isLight ? <Moon size={14} aria-hidden="true" /> : <Sun size={14} aria-hidden="true" />}

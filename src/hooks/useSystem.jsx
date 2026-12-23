@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { flushSync } from 'react-dom';
 import { sfx } from '../utils/sfx';
 import { THEME_TOGGLE } from '../utils/features';
+import { runThemeTransition } from '../utils/themeTransition';
 
 const SystemContext = createContext();
 
@@ -11,7 +12,7 @@ const SystemContext = createContext();
 const THEME_KEY = 'theme';
 const THEME_COLORS = { cyber: '#000000', light: '#fafaf9' };
 const readTheme = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'cyber');
-// While the toggle is hidden, nobody should get stuck in a light theme saved earlier: go back to cyberpunk.
+// If the toggle is switched off, nobody should get stuck in a light theme saved earlier: go back to cyberpunk.
 if (!THEME_TOGGLE && readTheme() === 'light') {
   document.documentElement.dataset.theme = 'cyber';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS.cyber);
@@ -32,22 +33,14 @@ export const SystemProvider = ({ children }) => {
     setThemeState(value);
   }, []);
 
-  // A calm crossfade through the View Transitions API
-  // (see html[data-vt="theme"] in index.css). flushSync renders the new theme inside the snapshot callback.
-  const crossfadeTo = useCallback((next) => {
-    if (!document.startViewTransition) { setTheme(next); return; }
-    const root = document.documentElement;
-    root.dataset.vt = 'theme';
-    const transition = document.startViewTransition(() => flushSync(() => setTheme(next)));
-    const clear = () => delete root.dataset.vt;
-    transition.ready.catch(() => {}); // rejects when the browser skips it (e.g. hidden tab); the theme still changes
-    transition.finished.then(clear, clear);
+  // Animated switch (see utils/themeTransition.js). flushSync renders the new theme inside the snapshot callback.
+  const switchTo = useCallback((next) => {
+    runThemeTransition(next === 'light', () => flushSync(() => setTheme(next)));
   }, [setTheme]);
 
-  // The toggle: a calm crossfade between the two themes (see html[data-vt="theme"] in index.css).
   const toggleTheme = useCallback(() => {
-    crossfadeTo(readTheme() === 'light' ? 'cyber' : 'light');
-  }, [crossfadeTo]);
+    switchTo(readTheme() === 'light' ? 'cyber' : 'light');
+  }, [switchTo]);
 
   // Audio: see utils/sfx.js (loads after the first click/key, respects the mute toggle)
   const [muted, setMuted] = useState(sfx.muted);
@@ -72,7 +65,7 @@ export const SystemProvider = ({ children }) => {
         const want = buffer.endsWith('light') ? 'light' : buffer.endsWith('dark') ? 'cyber' : null;
         if (want) {
           buffer = "";
-          if (readTheme() !== want) crossfadeTo(want);
+          if (readTheme() !== want) switchTo(want);
           return;
         }
       }
@@ -88,7 +81,7 @@ export const SystemProvider = ({ children }) => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [crossfadeTo]);
+  }, [switchTo]);
 
   return (
     <SystemContext.Provider value={{ matrixMode, setMatrixMode, playHover, playClick, muted, toggleSound, theme, setTheme, toggleTheme, isLight: theme === 'light' }}>
