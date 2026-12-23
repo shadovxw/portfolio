@@ -1,5 +1,6 @@
-// Theme switch: a shockwave leaves the toggle, and every component on screen flips as the wave reaches it, switching
-// off like an old TV (it squashes to a bright line) and opening again in the new theme. The background goes last:
+// Theme switch: a shockwave leaves the toggle the moment it is clicked, and in its wake every component on screen
+// flips, nearest first: it switches off like an old TV (squashes to a bright line) and opens again in the new theme.
+// The background goes last:
 //   to dark  = boot:       cyan ring, components flicker on, then the dark floods out from the toggle
 //   to light = power down: pale ring, components open cleanly, then the old screen collapses to a line
 // The hero particles are blown away from the toggle and re-form in the new ink. A click mid-switch skips to the end.
@@ -8,8 +9,8 @@
 // so the browser hands us an old and a new picture of it, and we animate those. (Don't nest [data-flip] elements.)
 // The static half (no default fades, stacking order) is under html[data-vt="theme"] in index.css.
 
-const BURST = 240; // particles fly apart, on the live page
-const SPREAD = 320; // how long the wave takes to cross the screen
+const BURST = 240; // the ring crosses the screen and the particles fly apart, on the live page
+const SPREAD = 320; // first component to last, nearest the toggle first
 const OFF = 130;
 const ON = 240;
 const ROOT_AT = SPREAD + OFF + 70;
@@ -52,7 +53,7 @@ const findOrigin = () => {
   return { x: innerWidth / 2, y: innerHeight / 2 };
 };
 
-// The ring itself: a real element, added inside the snapshot callback so it gets a layer above everything else.
+// The ring itself (removed again before the snapshots are taken).
 const makeWave = (origin, far, toLight) => {
   const wave = document.createElement('div');
   wave.className = 'theme-wave';
@@ -93,11 +94,16 @@ export const runThemeTransition = async (toLight, apply) => {
   window.addEventListener('click', onClick, true);
 
   try {
-    const canvas = document.querySelector('.hero-particles canvas');
-    if (canvas && inView(canvas.getBoundingClientRect())) {
-      window.dispatchEvent(new CustomEvent('theme-burst', { detail: origin }));
-      await new Promise((r) => { endBurst = r; setTimeout(r, BURST); });
-    }
+    // On the live page, so the ring leaves on the very next frame. The snapshots (which freeze the page for a moment)
+    // are only taken once it has crossed the screen.
+    document.body.append(wave);
+    ring.animate(
+      [{ transform: 'scale(.03)', opacity: 1 }, { transform: 'scale(.8)', opacity: 0.9, offset: 0.75 }, { transform: 'scale(1)', opacity: 0 }],
+      { duration: BURST, easing: 'cubic-bezier(.3, .5, .6, 1)', fill: 'both' }
+    );
+    window.dispatchEvent(new CustomEvent('theme-burst', { detail: origin })); // the hero particles, if they are there
+    await new Promise((r) => { endBurst = r; setTimeout(r, BURST); });
+    wave.remove();
     root.dataset.vt = 'theme';
     if (skipped) { apply(); return; }
 
@@ -112,7 +118,7 @@ export const runThemeTransition = async (toLight, apply) => {
     }
 
     const oldHue = hueFilter();
-    transition = document.startViewTransition(() => { apply(); document.body.append(wave); });
+    transition = document.startViewTransition(apply);
     // rejects when it is skipped or the browser won't animate (e.g. hidden tab); the theme still changes
     const ready = await transition.ready.then(() => true, () => false);
     if (ready && !skipped) {
@@ -122,12 +128,6 @@ export const runThemeTransition = async (toLight, apply) => {
       const clear = `color-mix(in srgb, ${paper} 0%, transparent)`;
       const animate = (which, name, frames, delay, duration, easing = 'linear') =>
         anims.push(root.animate(frames, { pseudoElement: `::view-transition-${which}(${name})`, delay, duration, easing, fill: 'both' }));
-
-      // linear, so the ring is exactly where the components are flipping
-      anims.push(ring.animate(
-        [{ transform: 'scale(0)', opacity: 1 }, { transform: 'scale(.75)', opacity: 0.9, offset: 0.75 }, { transform: 'scale(1)', opacity: 0 }],
-        { duration: SPREAD, fill: 'both' }
-      ));
 
       for (const { name, rect, radius = '0px' } of all) {
         const flash = BARE.has(name) ? clear : line;

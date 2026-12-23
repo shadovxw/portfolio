@@ -1,4 +1,4 @@
-import React, { Component, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Component, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import heroUrl from '../../assets/hero.webp';
@@ -191,7 +191,8 @@ const FRAGMENT = /* glsl */ `
   }
 `;
 
-const Field = ({ data, light, wrapRef, onReady }) => {
+const Field = ({ images, light, wrapRef, onReady }) => {
+  const data = pointsFor(images, light); // cached per theme
   const size = useThree((s) => s.size);
   const gl = useThree((s) => s.gl);
   const form = useRef(0);
@@ -305,15 +306,19 @@ const Field = ({ data, light, wrapRef, onReady }) => {
     }
   });
 
+  // Set by hand rather than as JSX props: React's dev build compares changed props value by value, and walking these
+  // arrays (hundreds of thousands of numbers) froze the page for over a second on every theme switch.
+  useLayoutEffect(() => {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(data.home, 3));
+    geometry.setAttribute('aScatter', new THREE.BufferAttribute(data.scatter, 3));
+    geometry.setAttribute('aData', new THREE.BufferAttribute(data.data, 4));
+    pointsRef.current.geometry = geometry;
+    return () => geometry.dispose();
+  }, [data]);
+
   return (
-    <points ref={pointsRef} material={material} frustumCulled={false}>
-      {/* the two themes have different point counts, so the geometry is rebuilt, not updated */}
-      <bufferGeometry key={light ? 'light' : 'dark'}>
-        <bufferAttribute attach="attributes-position" args={[data.home, 3]} />
-        <bufferAttribute attach="attributes-aScatter" args={[data.scatter, 3]} />
-        <bufferAttribute attach="attributes-aData" args={[data.data, 4]} />
-      </bufferGeometry>
-    </points>
+    <points ref={pointsRef} material={material} frustumCulled={false} />
   );
 };
 
@@ -345,8 +350,6 @@ const HeroParticles = ({ light = false, onReady, onFail }) => {
     return () => { alive = false; };
   }, [simple]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const data = useMemo(() => images && pointsFor(images, light), [images, light]);
-
   // have the other theme's points ready before anyone switches (building them blocks for a moment)
   useEffect(() => {
     if (!images) return;
@@ -368,7 +371,7 @@ const HeroParticles = ({ light = false, onReady, onFail }) => {
 
   return (
     <div ref={wrapRef} className="hero-particles pointer-events-none absolute inset-0" aria-hidden="true">
-      {data && (
+      {images && (
         <Boundary onFail={onFail}>
           <Canvas
             orthographic
@@ -379,7 +382,7 @@ const HeroParticles = ({ light = false, onReady, onFail }) => {
             flat
             style={{ pointerEvents: 'none' }}
           >
-            <Field data={data} light={light} wrapRef={wrapRef} onReady={onReady} />
+            <Field images={images} light={light} wrapRef={wrapRef} onReady={onReady} />
           </Canvas>
         </Boundary>
       )}

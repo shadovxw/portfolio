@@ -804,14 +804,15 @@ html[data-theme="light"] .collab-gradient {
 
 /* ===================== THEME SWITCH =====================
    Each component, then the background, switches off and on like an old TV. The motion is in utils/themeTransition.js;
-   here: no default fades, which background is on top, the shockwave's layer, and the pinned UI joins in. */
+   here: no default fades, which background is on top, and the pinned UI joins in. */
 html[data-vt="theme"]::view-transition-group(*),
 html[data-vt="theme"]::view-transition-old(*),
 html[data-vt="theme"]::view-transition-new(*),
 html[data-vt="theme"]::view-transition-old(root),
 html[data-vt="theme"]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 html[data-vt-to="light"]::view-transition-old(root) { z-index: 1; } /* to dark, the new one floods over the old */
-.theme-wave { position: fixed; inset: 0; z-index: 9999; overflow: hidden; pointer-events: none; view-transition-name: theme-wave; }
+/* the shockwave: on the live page, before the snapshots */
+.theme-wave { position: fixed; inset: 0; z-index: 9999; overflow: hidden; pointer-events: none; }
 html[data-vt="theme"]::view-transition-old(site-nav),
 html[data-vt="theme"]::view-transition-old(sys-monitor),
 html[data-vt="theme"]::view-transition-old(cmdk-hint),
