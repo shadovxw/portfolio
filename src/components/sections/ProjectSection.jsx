@@ -15,7 +15,8 @@ export const projects = [
     desc: "A personal developer cockpit that sits alongside VS Code. One click starts any codebase's whole stack, with live logs, resource usage, databases and git across multiple GitHub accounts in one animated desktop app. It runs plugin-based security and build pipelines, builds and pushes Docker images, redeploys remote hosts with rollback, and exposes a read-only MCP connector so Claude Code can see what devdeck sees. A Go server with its own process supervisor drives a React + TypeScript UI, packaged with Wails as a Windows installer.",
     tech: ["Golang", "React", "TypeScript", "SQLite", "Wails", "Docker", "MCP"],
     github: "https://github.com/shadovxw/devdeck",
-    website: "#",
+    website: "https://devdeck.shadovxw.me/",
+    websiteLabel: "Website",
     badge: "Flagship"
   },
   {
@@ -200,7 +201,7 @@ const ProjectSection = () => {
                     )}
                     {proj.website !== "#" && (
                       <a href={proj.website} target="_blank" rel="noopener noreferrer" onClick={() => playClick()} className="flex items-center gap-2 px-4 py-2 bg-cyan-500/10 rounded-lg text-xs font-bold uppercase tracking-wider text-cyan-400 hover:bg-cyan-500 hover:text-fg transition-all">
-                        <ExternalLink size={14} /> Live Demo
+                        <ExternalLink size={14} /> {proj.websiteLabel ?? 'Live Demo'}
                       </a>
                     )}
                   </div>
