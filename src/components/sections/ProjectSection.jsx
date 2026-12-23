@@ -3,9 +3,10 @@ import StageTag from '../story/StageTag';
 import { Link, useNavigate } from 'react-router-dom';
 import { withViewTransition } from '../../utils/viewTransition';
 import HoloCard from '../ui/HoloCard';
+import DevdeckMark from '../ui/DevdeckMark';
 import BlurReveal from '../effects/BlurReveal';
 import { useSystem } from '../../hooks/useSystem';
-import { Github, ExternalLink, ArrowRight, LayoutGrid, Cloud, AudioLines, Hand, MessageSquare, TerminalSquare } from 'lucide-react';
+import { Github, ExternalLink, ArrowRight, LayoutGrid, Cloud, AudioLines, Hand, MessageSquare } from 'lucide-react';
 
 export const projects = [
   {
@@ -52,14 +53,14 @@ export const projects = [
 ];
 
 // Placeholder artwork per project until real screenshots or clips exist.
-// Add `image: someImport` to a project above to show that instead.
+// Add `image: someImport` to a project above to show that instead; `logo` here takes the project's own mark.
 const GRID = 'linear-gradient(color-mix(in srgb, var(--color-fg) 6%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--color-fg) 6%, transparent) 1px, transparent 1px)';
 const VISUALS = {
   SHADOVXW_CLOUD: { icon: Cloud, gradient: 'from-cyan-500/30 via-blue-700/20', pattern: GRID, size: '24px 24px' },
   Echo: { icon: AudioLines, gradient: 'from-blue-500/30 via-sky-700/20', pattern: 'repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-fg) 12%, transparent) 0 3px, transparent 3px 9px)', size: 'auto' },
   'WAVE DRIVE': { icon: Hand, gradient: 'from-emerald-500/25 via-cyan-700/20', pattern: 'radial-gradient(color-mix(in srgb, var(--color-fg) 20%, transparent) 1px, transparent 1px)', size: '14px 14px' },
   BLABLAVERSE: { icon: MessageSquare, gradient: 'from-sky-500/30 via-cyan-700/20', pattern: 'repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-fg) 6%, transparent) 0 1px, transparent 1px 10px)', size: 'auto' },
-  DEVDECK: { icon: TerminalSquare, gradient: 'from-violet-500/25 via-cyan-700/20', pattern: GRID, size: '32px 32px' },
+  DEVDECK: { logo: DevdeckMark, gradient: 'from-violet-500/10 via-transparent', pattern: GRID, size: '32px 32px' },
 };
 
 const FADE_MASK = 'radial-gradient(ellipse at center, #000 30%, transparent 85%)';
@@ -79,11 +80,15 @@ const ProjectVisual = ({ proj, className = '' }) => {
             className="absolute inset-0"
             style={{ backgroundImage: v.pattern, backgroundSize: v.size, maskImage: FADE_MASK, WebkitMaskImage: FADE_MASK }}
           />
-          <Icon
-            size={72}
-            strokeWidth={1.25}
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-fg/70 transition-transform duration-500 group-hover:scale-110"
-          />
+          {v.logo ? (
+            <v.logo className="absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 transition-transform duration-500 group-hover:scale-110 md:h-40 md:w-40" />
+          ) : (
+            <Icon
+              size={72}
+              strokeWidth={1.25}
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-fg/70 transition-transform duration-500 group-hover:scale-110"
+            />
+          )}
         </>
       )}
       <span className="absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.2em] text-fg/50">
