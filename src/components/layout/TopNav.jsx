@@ -70,8 +70,8 @@ const TopNav = ({ show = true }) => {
 
   return (
     <>
-      <nav style={{ viewTransitionName: 'site-nav' }} className={`fixed top-0 w-full p-4 sm:p-6 md:p-8 lg:p-10 z-[200] flex justify-between items-center border-b transition-all duration-1000 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10 pointer-events-none'
-        } ${scrolled ? 'bg-void/60 backdrop-blur-md border-fg/5 py-3 sm:py-3 md:py-3 lg:py-3' : 'border-transparent'}`}>
+      <nav style={{ viewTransitionName: 'site-nav' }} className={`fixed top-0 w-full p-4 sm:p-6 md:p-8 lg:p-10 z-[200] flex justify-between items-center transition-all duration-1000 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10 pointer-events-none'
+        } ${scrolled ? 'bg-void/60 backdrop-blur-md py-3 sm:py-3 md:py-3 lg:py-3' : ''}`}>
 
         <Link
           to="/"
@@ -97,7 +97,7 @@ const TopNav = ({ show = true }) => {
 
         {/* DESKTOP NAV */}
         <div
-          className="hidden md:flex items-center bg-void/40 backdrop-blur-xl border border-fg/10 rounded-full p-1"
+          className="hidden md:flex items-center bg-void/40 backdrop-blur-xl rounded-full p-1"
           onMouseLeave={() => setHovered(null)}
         >
           {navLinks.map((item) => {
