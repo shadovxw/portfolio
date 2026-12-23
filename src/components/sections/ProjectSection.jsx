@@ -9,12 +9,13 @@ import { Github, ExternalLink, ArrowRight, LayoutGrid, Cloud, AudioLines, Hand, 
 
 export const projects = [
   {
-    title: "SHADOVXW_CLOUD",
-    category: "DevOps & Cloud Infrastructure",
-    desc: "Designed and deployed a hybrid cloud platform combining Oracle Cloud (IaaS) with an on-prem Ubuntu server. Engineered secure connectivity using SSH reverse tunneling to overcome CGNAT, deployed containerized Nextcloud with NAS Storage, and implemented Nginx reverse proxy with SSL termination. Developed a portable VPN client for zero-trust remote access. Delivered a fully self-hosted, zero-cost cloud solution with complete data ownership and privacy.",
-    tech: ["Ubuntu Server", "Docker", "Nextcloud", "Nginx", "SSH", "Oracle Cloud (OCI)", "Cloudflare"],
-    github: "https://github.com/shadovxw",
-    website: "https://console.shadovxw.me"
+    title: "DEVDECK",
+    category: "Developer Tools & Desktop App",
+    desc: "A personal developer cockpit that sits alongside VS Code. One click starts any codebase's whole stack, with live logs, resource usage, databases and git across multiple GitHub accounts in one animated desktop app. It runs plugin-based security and build pipelines, builds and pushes Docker images, redeploys remote hosts with rollback, and exposes a read-only MCP connector so Claude Code can see what devdeck sees. A Go server with its own process supervisor drives a React + TypeScript UI, packaged with Wails as a Windows installer.",
+    tech: ["Golang", "React", "TypeScript", "SQLite", "Wails", "Docker", "MCP"],
+    github: "https://github.com/shadovxw/devdeck",
+    website: "#",
+    badge: "Flagship"
   },
   {
     title: "Echo",
@@ -41,13 +42,12 @@ export const projects = [
     website: "https://blablaverse.shadovxw.me"
   },
   {
-    title: "DEVDECK",
-    category: "Developer Tools & Desktop App",
-    desc: "A personal developer cockpit that sits alongside VS Code. One click starts any codebase's whole stack, with live logs, resource usage, databases and git across multiple GitHub accounts in one animated desktop app. It runs plugin-based security and build pipelines, builds and pushes Docker images, redeploys remote hosts with rollback, and exposes a read-only MCP connector so Claude Code can see what devdeck sees. A Go server with its own process supervisor drives a React + TypeScript UI, packaged with Wails as a Windows installer.",
-    tech: ["Golang", "React", "TypeScript", "SQLite", "Wails", "Docker", "MCP"],
-    github: "https://github.com/shadovxw/devdeck",
-    website: "#",
-    badge: "Flagship"
+    title: "SHADOVXW_CLOUD",
+    category: "DevOps & Cloud Infrastructure",
+    desc: "Designed and deployed a hybrid cloud platform combining Oracle Cloud (IaaS) with an on-prem Ubuntu server. Engineered secure connectivity using SSH reverse tunneling to overcome CGNAT, deployed containerized Nextcloud with NAS Storage, and implemented Nginx reverse proxy with SSL termination. Developed a portable VPN client for zero-trust remote access. Delivered a fully self-hosted, zero-cost cloud solution with complete data ownership and privacy.",
+    tech: ["Ubuntu Server", "Docker", "Nextcloud", "Nginx", "SSH", "Oracle Cloud (OCI)", "Cloudflare"],
+    github: "https://github.com/shadovxw",
+    website: "https://console.shadovxw.me"
   }
 ];
 
